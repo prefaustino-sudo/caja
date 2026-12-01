@@ -48,6 +48,10 @@ input:focus,select:focus{outline:2px solid var(--az)}
 .tabla{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.tabla td,.tabla th{padding:8px 6px;border-bottom:1px solid #E1E5EE;text-align:left}
 #centro{max-width:420px;margin:40px auto}
 #cargando{position:fixed;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;z-index:9}
+#cargando .caja{background:#fff;border:2px solid var(--az,#1b2a6b);border-radius:14px;padding:18px 26px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 18px #0002}
+#cargando .giro{width:26px;height:26px;border:4px solid #c9cedb;border-top-color:var(--az,#1b2a6b);border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+#cargando .seg{font-size:14px;color:#555;font-weight:normal}
 /* ---------- TICKET 80 mm ---------- */
 #ticket{width:72mm;background:#fff;color:#000;font-family:'Courier New',monospace;font-size:12px;line-height:1.35;padding:2mm;margin:10px auto;border:1px dashed #999}
 #ticket .c{text-align:center}#ticket .b{font-weight:bold}
@@ -115,7 +119,7 @@ input:focus,select:focus{outline:2px solid var(--az)}
 </style>
 </head>
 <body>
-<div id="cargando" class="oculto">Un momento…</div>
+<div id="cargando" class="oculto"><div class="caja"><div class="giro"></div><div><div id="cargTxt">Un momento…</div><div class="seg" id="cargSeg"></div></div></div></div>
 
 <!-- ============ CONFIGURACIÓN INICIAL ============ -->
 <div id="vConfig" class="oculto"><div id="centro" class="panel" style="border-radius:12px">
@@ -233,6 +237,10 @@ input:focus,select:focus{outline:2px solid var(--az)}
     <div id="cobPrecio"></div>
     <div id="cuotaBox" class="card oculto" style="margin-top:12px">
       <h3>2 partes · la caja propone, tú puedes cambiarlo</h3>
+      <div id="recBox" class="oculto" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <label class="check" style="margin:0"><input type="checkbox" id="cobRecargo" checked onchange="previewCob()"> Recargo 2 partes (+S/ <span class="vRec"></span>)</label>
+        <span id="promoInfo" class="tag"></span>
+      </div>
       <div class="fila">
         <div><label>1.ª cuota hoy (S/) · sugerido <span id="cuoSug"></span></label><input id="cobPrim" inputmode="decimal" oninput="ajustarCuota()"></div>
         <div><label>Saldo (2.ª cuota)</label><input id="cobSaldo" readonly></div>
@@ -273,6 +281,12 @@ input:focus,select:focus{outline:2px solid var(--az)}
   <div id="salRes"></div>
   <div id="salForm" class="card oculto">
     <div id="salQuien"></div>
+    <div id="salPromo" class="card oculto" style="margin:8px 0">
+      <b>Promo 30: quitar el recargo de 2 partes</b> <span id="salPromoInfo" class="tag"></span>
+      <div class="fila"><div><label>Motivo</label><input id="salPromoMot" value="Promo 30 primeros sin recargo"></div>
+      <div id="salPromoPinBox"><label>PIN del Gerente</label><input id="salPromoPin" type="password" inputmode="numeric" autocomplete="off"></div></div>
+      <button class="btn sec" onclick="quitarRecargo()">Quitar recargo</button>
+    </div>
     <div class="fila">
       <div><label>Monto 1 (S/)</label><input id="s1m" inputmode="decimal"></div>
       <div><label>Forma</label><select id="s1f"><option>EFECTIVO</option><option>YAPE</option><option>PLIN</option></select></div>
@@ -408,7 +422,7 @@ function ponerProducto(pre, prod) {
   document.querySelector('[data-grupo="' + pre + 'Grado"]').innerHTML = BOTONES_GRADO[prod];
   $(pre + 'GradoLbl').textContent = prod !== 'ESCOLAR' ? '¿Qué hará el alumno en el año escolar 2027? (define el precio)' : '¿A qué grado pasará en 2027? (1.º-2.º = FAUSTINO SCHOOL · 3.º-4.º = FAUSTINO HIGH SCHOOL)';
   const form = '#' + (pre === 'inf' ? 'infForm' : 'cobForm');
-  const conHer = K_().hermano.indexOf(prod) >= 0, conDos = K_().dosPartes.indexOf(prod) >= 0 || prod === 'ESCOLAR';
+  const conHer = K_().hermano.indexOf(prod) >= 0, conDos = K_().dosPartes.indexOf(prod) >= 0;
   document.querySelectorAll(form + ' .soloPre').forEach(x => x.classList.toggle('oculto', prod !== 'PRE'));
   document.querySelectorAll(form + ' .soloHer').forEach(x => x.classList.toggle('oculto', !conHer));
   if (pre === 'cob') {
@@ -434,7 +448,17 @@ async function verificarFamilia(donde) {
 }
 
 function mostrar(v) { ['vConfig', 'vLogin', 'vApp'].forEach(x => $(x).classList.toggle('oculto', x !== v)); if (v === 'vConfig') $('cfgUrl').value = S.api; }
-function cargando(si) { $('cargando').classList.toggle('oculto', !si); }
+// v2.7: aviso con segundos que corren (la pantalla no se congela; los botones quedan bloqueados detrás)
+let CARG_T = null, CARG_0 = 0;
+function cargando(si, texto) {
+  $('cargando').classList.toggle('oculto', !si);
+  clearInterval(CARG_T); CARG_T = null;
+  if (si) {
+    $('cargTxt').textContent = texto || 'Un momento…'; $('cargSeg').textContent = ''; CARG_0 = performance.now();
+    CARG_T = setInterval(function () { $('cargSeg').textContent = ((performance.now() - CARG_0) / 1000).toFixed(1).replace('.', ',') + ' s'; }, 200);
+  }
+}
+function segundos(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; }
 function aviso(id, tipo, texto) { $(id).innerHTML = texto ? '<div class="msg ' + tipo + '">' + texto + '</div>' : ''; }
 
 async function api(accion, params, d) {
@@ -580,7 +604,7 @@ function calcPrecio(K, d, usadas) {
     r.modalidad = 'CONTADO'; r.total = t; r.hoy = t; r.saldo = 0; r.cuentaVacante = false;
     return r;
   }
-  if (dos && sel !== 'ESCOLAR' && K.dosPartes.indexOf(sel) < 0) throw new Error(r.nombre + ' se paga al contado');
+  if (dos && K.dosPartes.indexOf(sel) < 0) throw new Error(r.nombre + ' se paga al contado');   // 01-dic: 2 partes solo PRE y 360 (CONFIG_CAJA > PRODUCTOS_2_PARTES)
   if (d.hermano && K.hermano.indexOf(sel) < 0) throw new Error('El descuento de 2.º hermano es solo para ' + K.hermano.join(', '));
   r.cuentaVacante = K.cuentanVacante.indexOf(sel) >= 0;
   let pref, base;
@@ -599,7 +623,8 @@ function calcPrecio(K, d, usadas) {
     const fam = sel === 'PRE' ? (quinto ? P.famQui : P.famOrd) : P.familia;
     base = pref ? (d.familia ? fam : nuevo) : r.lista;
     r.descHermano = d.hermano ? K.descHermano : 0;
-    r.recargo = dos ? K.recargo : 0;
+    r.recargo = dos ? (d.sinRecargo ? 0 : K.recargo) : 0;   // PROMO 30 (01-dic): 2 partes sin recargo
+    r.promoSinRecargo = dos && !!d.sinRecargo;
     r.total = base - r.descHermano + r.recargo;
     r.hoy = dos ? Math.round(r.total * K.porc) : r.total;
   }
@@ -624,6 +649,7 @@ function htmlPrecio(p) {
   (p.lineas || []).forEach(x => { h += '<div><span>' + esc(x[0]) + '</span><span>−' + soles(x[1]) + '</span></div>'; });
   if (p.descHermano) h += '<div><span>Descuento 2.º hermano</span><span>−' + soles(p.descHermano) + '</span></div>';
   if (p.recargo) h += '<div><span>Pago en 2 partes</span><span>+' + soles(p.recargo) + '</span></div>';
+  if (p.promoSinRecargo) h += '<div><span>Promo: sin recargo (2 partes)</span><span>S/ 0</span></div>';
   h += '<div class="tot"><span>Total</span><span>' + soles(p.total) + '</span></div>';
   if (p.saldo > 0) h += '<div><span>Hoy (1.ª parte, sugerido)</span><span>' + soles(p.hoy) + '</span></div><div><span>Saldo a ' + S.est.precios.dias2 + ' días (sugerido)</span><span>' + soles(p.saldo) + '</span></div>';
   if (p.tipo === 'LISTA') h += '<div style="color:#8E1B1B;font-weight:bold">' + (p.grupo === 'ESCOLAR' ? 'Sin promoción: solo al contado.' : 'Ya se usaron las vacantes con precio especial (aviso interno).') + '</div>';
@@ -688,7 +714,26 @@ function elegir(donde, i) {
       ' · <b>saldo ' + soles(r.saldo) + '</b>' + (r.vence ? ' · vence ' + esc(r.vence) : '') + '</div>';
     $('s1m').value = r.saldo; $('s1o').value = ''; $('smixto').checked = false; $('s2box').classList.add('oculto'); ['s2m', 's2o'].forEach(x => $(x).value = '');
     $('salForm').classList.remove('oculto'); aviso('salMsg', '', '');
+    const puedePromo = promoActiva() && r.modalidad === '2 PARTES' && r.recargo > 0 && grupoProducto(r.producto || 'PRE') !== 'ESCOLAR' && !r.promoSinRecargo && r.saldo >= r.recargo;
+    $('salPromo').classList.toggle('oculto', !puedePromo);
+    if (puedePromo) { $('salPromoInfo').textContent = 'quedan ' + promoQuedan() + ' de ' + S.est.precios.promo.cupos; $('salPromoPinBox').classList.toggle('oculto', !!S.est.gerente); $('salPromoPin').value = ''; }
   }
+}
+async function quitarRecargo() {
+  const r = S.sel.sal; if (!r) return;
+  if (!confirm('¿Quitar el recargo de ' + soles(r.recargo) + ' a ' + r.nombre + '? El saldo bajará de ' + soles(r.saldo) + ' a ' + soles(r.saldo - r.recargo) + ' y se usará 1 cupo de la promo.')) return;
+  cargando(true, 'Quitando el recargo…');
+  try {
+    const j = await api('quitarRecargo', {}, { codigo: r.codigo, motivo: $('salPromoMot').value, pinGerente: $('salPromoPin').value.trim(), idem: idem() });
+    S.est.precios.promo = j.promo;
+    r.total = j.total; r.saldo = j.saldo; r.recargo = 0; r.promoSinRecargo = true;
+    aviso('salMsg', 'ok', 'Recargo quitado. Nuevo saldo: <b>' + soles(j.saldo) + '</b>. Promo: quedan ' + promoQuedan() + ' de ' + j.promo.cupos + (j.fueraDeCupo ? ' (fuera de cupo, autorizado por el Gerente)' : '') + '.');
+    $('salPromo').classList.add('oculto');
+    $('salQuien').innerHTML = '<div class="msg am"><b>' + esc(r.nombre) + '</b> · código ' + esc(r.codigo) + '<br>Total ' + soles(r.total) + ' · pagado ' + soles(r.pagado) + ' · <b>saldo ' + soles(r.saldo) + '</b> · <span class="tag">Promo: sin recargo</span></div>';
+    $('s1m').value = r.saldo;
+    if (r.saldo <= 0) $('salForm').classList.add('oculto');
+  } catch (e) { aviso('salMsg', 'no', esc(e.message)); }
+  finally { cargando(false); }
 }
 
 // ===================== INFORMES =====================
@@ -708,7 +753,7 @@ async function cotizar() {
   const d = { codigo: r.codigo || '', nombre: $('infNom').value.trim(), dni: $('infDni').value.trim(), cel: $('infCel').value.trim(),
     colegio: $('infCol').value.trim(), producto: valorOp('infProd') || 'PRE', grado: valorOp('infGrado'), hermano: datosInf().hermano, idem: idem() };
   if (!d.grado) { aviso('infMsg', 'no', 'Elige el grado.'); return; }
-  cargando(true);
+  cargando(true, 'Guardando la cotización…');
   try {
     const j = await api('cotizar', {}, d);
     aviso('infMsg', 'ok', (j.existente ? 'Ya tenía la cotización vigente N.° ' : 'Cotización N.° ') + esc(j.cot.n) + ' · válida hasta el ' + esc(j.cot.vence) + '. Imprimiendo…');
@@ -728,8 +773,12 @@ function datosCob() {
   const r = S.sel.cob || {};
   const prod = valorOp('cobProd') || 'PRE';
   return { producto: prod, familia: !!r.familia, grado: valorOp('cobGrado'), hermano: K_().hermano.indexOf(prod) >= 0 && $('cobHer').checked, beca: prod === 'PRE' ? $('cobBeca').value : 'NO',
-    modalidad: valorOp('cobMod') || 'CONTADO', cotPreferencial: !!(r.cot && r.cot.tipo === 'PREFERENCIAL' && grupoProducto(r.cot.producto) === prod) };
+    modalidad: valorOp('cobMod') || 'CONTADO', cotPreferencial: !!(r.cot && r.cot.tipo === 'PREFERENCIAL' && grupoProducto(r.cot.producto) === prod),
+    sinRecargo: (valorOp('cobMod') === '2PARTES') && prod !== 'ESCOLAR' && promoActiva() && !$('cobRecargo').checked };
 }
+// PROMO 30 sin recargo (01-dic): casilla marcada = paga recargo; desmarcada = usa 1 cupo
+function promoActiva() { const pr = S.est && S.est.precios && S.est.precios.promo; return !!(pr && pr.cupos > 0); }
+function promoQuedan() { const pr = S.est.precios.promo; return Math.max(0, pr.cupos - pr.usados); }
 function previewCob() {
   $('cobHerBox').classList.toggle('oculto', !$('cobHer').checked);
   const d = datosCob();
@@ -740,9 +789,12 @@ function previewCob() {
   if (p.modalidad !== d.modalidad) ponerOp('cobMod', p.modalidad);
   $('cobPrecio').innerHTML = htmlPrecio(p) + (d.beca !== 'NO' ? '<div class="msg am">BECA SOCIAL: no cuenta en las ' + S.est.vacantes + ' vacantes. Se paga al contado.</div>' : '');
   S.pCob = p;
+  const verRec = p.modalidad === '2PARTES' && grupoProducto(p.producto) !== 'ESCOLAR' && promoActiva();
+  $('recBox').classList.toggle('oculto', !verRec);
+  if (verRec) $('promoInfo').textContent = 'Promo sin recargo: quedan ' + promoQuedan() + ' de ' + S.est.precios.promo.cupos;
   if (p.saldo > 0) {
     $('cuotaBox').classList.remove('oculto');
-    const ref = p.producto + '|' + p.total + '|' + p.hoy;
+    const ref = p.producto + '|' + (p.total + (p.promoSinRecargo ? S.est.precios.recargo : 0)) + '|' + p.grado;   // marcar/desmarcar el recargo no cambia la 1.ª cuota escrita
     if (S.cuoRef !== ref) { S.cuoRef = ref; $('cobPrim').value = p.hoy; }
     $('cuoSug').textContent = soles(p.hoy);
     const esEsc = grupoProducto(p.producto) === 'ESCOLAR';
@@ -772,6 +824,8 @@ function ajustarCuota() {
   const saldo = ok ? Math.round((p.total - p1) * 100) / 100 : 0;
   $('cobSaldo').value = ok ? soles(saldo) : '';
   let pide = false;
+  if (p.promoSinRecargo && promoQuedan() <= 0) { pide = true; avisos.push('<div class="msg am">Ya no quedan cupos de la promo sin recargo' + (ger ? ': como Gerente lo autorizas tú.' : ': necesita el PIN del Gerente (o vuelve a marcar el recargo).') + '</div>'); }
+  else if (p.promoSinRecargo) avisos.push('<div class="msg ok">Promo sin recargo: se usará 1 cupo (quedan ' + promoQuedan() + ').</div>');
   if (ok && p1 < P.cuota1Min) { pide = true; avisos.push('<div class="msg am">La 1.ª cuota es menor que el mínimo (' + soles(P.cuota1Min) + ')' + (ger ? ': como Gerente lo autorizas tú.' : ': necesita el PIN del Gerente.') + '</div>'); }
   const dias = diasHasta($('cobVence').value);
   if (!(dias >= 1)) avisos.push('<div class="msg no">Elige una fecha desde mañana en adelante para la 2.ª cuota.</div>');
@@ -787,7 +841,7 @@ function ajustarCuota() {
 function mixtoCob() { $('p2box').classList.toggle('oculto', !$('mixto').checked); if ($('mixto').checked) ajustarMixto(); else if (S.hoyCob) $('p1m').value = S.hoyCob; }
 function ajustarMixto() { const m1 = Number($('p1m').value || 0); if (S.hoyCob && m1 < S.hoyCob) $('p2m').value = Math.round((S.hoyCob - m1) * 100) / 100; }
 document.addEventListener('input', e => { if (e.target.id === 'p1m' && $('mixto').checked) ajustarMixto(); });
-function limpiarCobro() { S.cuoRef = null; S.pCob = null; ['cobPrim', 'cobVence', 'cobPinG', 'cobSaldo'].forEach(x => $(x).value = ''); $('cuotaBox').classList.add('oculto'); $('cobForm').classList.add('oculto'); $('cobListo').classList.add('oculto'); $('cobPaso1').classList.remove('oculto'); $('cobQ').value = ''; $('cobRes').innerHTML = ''; S.sel.cob = null; $('cobQ').focus(); }
+function limpiarCobro() { $('cobRecargo').checked = true; S.cuoRef = null; S.pCob = null; ['cobPrim', 'cobVence', 'cobPinG', 'cobSaldo'].forEach(x => $(x).value = ''); $('cuotaBox').classList.add('oculto'); $('cobForm').classList.add('oculto'); $('cobListo').classList.add('oculto'); $('cobPaso1').classList.remove('oculto'); $('cobQ').value = ''; $('cobRes').innerHTML = ''; S.sel.cob = null; $('cobQ').focus(); }
 function idem() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
 async function cobrar() {
@@ -805,20 +859,24 @@ async function cobrar() {
   if (p.saldo > 0) {
     ajustarCuota();
     if (!S.cuotaOk) { aviso('cobMsg', 'no', 'Revisa la 1.ª cuota y la fecha de la 2.ª cuota.'); return; }
-    if (!$('cuoPinBox').classList.contains('oculto') && !$('cobPinG').value.trim()) { aviso('cobMsg', 'no', 'Falta el PIN del Gerente para autorizar la 1.ª cuota o la fecha.'); return; }
+    if (!$('cuoPinBox').classList.contains('oculto') && !$('cobPinG').value.trim()) { aviso('cobMsg', 'no', 'Falta el PIN del Gerente para autorizar (ver el aviso amarillo).'); return; }
     hoyCobro = S.hoyCob;
     d.primera = hoyCobro; d.vence = $('cobVence').value; d.pinGerente = $('cobPinG').value.trim();
+    d.sinRecargo = !!p.promoSinRecargo;
   }
   if (!confirm('¿Cobrar ' + soles(hoyCobro) + ' a ' + d.nombre + '?' + (p.saldo > 0 ? '\nSaldo ' + soles(Math.round((p.total - hoyCobro) * 100) / 100) + ', vence el ' + fechaVer($('cobVence').value) + '.' : ''))) return;
-  $('btnCobrar').disabled = true; cargando(true);
+  $('btnCobrar').disabled = true; cargando(true, 'Guardando el cobro…');
+  const t0 = performance.now();
   try {
     const j = await api('cobrar', {}, d);
+    const tard = performance.now() - t0;
+    if (j.promo) S.est.precios.promo = j.promo;
     S.idemCob = null;
     pintarVacantes(j.usadas, j.vacantes); pintarEscolar(j.escolar);
     imprimirRecibo(j.recibo);
     const rc = j.recibo;
     $('cobForm').classList.add('oculto');
-    $('cobListo').innerHTML = '<div class="msg ok"><b>Pago registrado.</b> Recibo N.° ' + esc(rc.n) + ' · ' + esc(rc.nombre) + ' · código <b>' + esc(rc.codigo) + '</b>. Ya se mandó a imprimir.</div>' +
+    $('cobListo').innerHTML = '<div class="msg ok"><b>Pago registrado.</b> Recibo N.° ' + esc(rc.n) + ' · ' + esc(rc.nombre) + ' · código <b>' + esc(rc.codigo) + '</b>. Ya se mandó a imprimir. <span style="color:#666;font-size:13px">(guardado en ' + segundos(tard) + ')</span></div>' +
       (rc.avisoAula ? '<div class="msg am"><b>' + esc(rc.avisoAula) + '</b> (aviso interno, no se dice al padre).</div>' : '') +
       '<h3 style="margin-top:14px">Paso 3 · Enviar la ficha al apoderado</h3><p style="font-size:14px">El padre completa los datos y la foto desde su celular. Puede escanear el QR del recibo o abrir el enlace por WhatsApp.</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (rc.whatsapp ? '<a class="btn ok gr" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" href="' + esc(rc.whatsapp) + '">Enviar ficha por WhatsApp</a>' : '<div class="msg am">No hay WhatsApp del apoderado: que escanee el QR del recibo.</div>') +
@@ -837,7 +895,7 @@ async function cobrarSaldo() {
   const pagos = [{ monto: $('s1m').value, forma: $('s1f').value, op: $('s1o').value.trim() }];
   if ($('smixto').checked) pagos.push({ monto: $('s2m').value, forma: $('s2f').value, op: $('s2o').value.trim() });
   if (!confirm('¿Cobrar el saldo de ' + soles(r.saldo) + ' a ' + r.nombre + '?')) return;
-  cargando(true);
+  cargando(true, 'Guardando el pago…');
   try {
     const j = await api('saldo', {}, { codigo: r.codigo, pagos, recibio: $('salRecibio').value, idem: S.idemSal || (S.idemSal = idem()) });
     S.idemSal = null;
@@ -1038,7 +1096,7 @@ async function registrarEgreso() {
   if ($('egForzar').checked) { d.forzar = true; d.motivo = $('egMotivo').value.trim(); }
   if (!confirm('¿Registrar el pago de ' + soles(d.monto) + ' a ' + b.codigo + ' ' + b.nombre + ' (' + d.periodo + (d.horas ? ', ' + d.horas + ' h' : '') + ') en ' + d.medio.toLowerCase() + '?')) return;
   d.idem = S.idemEg || (S.idemEg = idem());
-  $('btnEgr').disabled = true; cargando(true);
+  $('btnEgr').disabled = true; cargando(true, 'Guardando el pago…');
   try {
     const j = await api('registrarEgreso', {}, d);
     S.idemEg = null;
@@ -1163,6 +1221,7 @@ function pintarFichaA4(f, ac) {
   (f.lineas || (f.descPromo ? [[f.promoTxt, f.descPromo]] : [])).forEach(x => { pg += R(esc(x[0]), '− ' + soles(x[1])); });
   if (f.descHermano) pg += R('Descuento 2.º hermano' + (f.hermanoDe ? ' (de ' + esc(f.hermanoDe) + ')' : ''), '− ' + soles(f.descHermano));
   if (f.recargo) pg += R('Recargo pago en 2 partes', '+ ' + soles(f.recargo));
+  if (f.promoSinRecargo) pg += R('Promo: sin recargo (2 partes)', 'S/ 0');
   pg += '<tr class="total"><td>TOTAL</td><td class="m">' + soles(f.total) + '</td></tr>' + R('Modalidad', f.modalidad === '2 PARTES' ? '2 partes' : 'Contado') +
     (f.recibos || []).map(r => R('Pagado ' + (r.concepto === '2DA CUOTA' ? '2.ª cuota' : (f.modalidad === '2 PARTES' ? '1.ª cuota' : 'al contado')) + ' · recibo ' + esc(r.n), soles(r.monto))).join('') +
     (f.saldo > 0 ? R('<b>Saldo</b>' + (f.vence ? ' · vence ' + esc(f.vence) : ''), '<b>' + soles(f.saldo) + '</b>') : R('<b>Saldo</b>', '<b>S/ 0 (cancelado)</b>'));
@@ -1199,6 +1258,7 @@ function imprimirRecibo(r) {
   (r.lineas || (r.descPromo ? [[r.descPromoTxt, r.descPromo]] : [])).forEach(x => { h += lineaTk(x[0], '-' + soles(x[1])); });
   if (r.descHermano) h += L('Dscto. 2.º hermano', '-' + soles(r.descHermano));
   if (r.recargo) h += L('Pago en 2 partes', '+' + soles(r.recargo));
+  if (r.promoSinRecargo) h += L('Promo: sin recargo', 'S/ 0');
   h += L('TOTAL', soles(r.total), true) + '<hr>';
   r.pagos.forEach(p => { h += L('Pagado ' + p.forma.toLowerCase(), soles(p.monto)) + (p.op ? '<div style="font-size:11px">  Op. ' + esc(p.op) + '</div>' : ''); });
   h += L('PAGADO HOY', soles(r.hoy), true);
