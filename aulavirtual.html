@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula Virtual – FAUSTINO PRE</title>
+<style>
+:root{--v:#0f7a55;--vo:#0b5e42;--am:#f4c21a;--gr:#f3f6f5;--tx:#17212b;--su:#6b7785;--bo:#d8dfdc;--ok:#0f7a55;--no:#b42828}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#dfe7e4;font-family:Inter,Roboto,system-ui,Arial,sans-serif;color:var(--tx);font-size:15px}
+#app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--gr);position:relative;padding-bottom:76px}
+.oculto{display:none!important}
+.demo{background:var(--am);color:var(--tx);font-size:12px;font-weight:700;text-align:center;padding:6px}
+.top{background:var(--v);color:#fff;padding:18px 16px 16px}
+.top .b{font-size:11px;letter-spacing:.14em;font-weight:800;opacity:.92}.top .b span{color:var(--am)}
+.top h2{font-size:19px;font-weight:700;margin-top:4px}.top .s{font-size:12px;opacity:.88;margin-top:3px}
+.body{padding:12px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h3{font-size:12px;color:var(--su);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:8px 0;border-top:1px solid #eef1f0}
+.row:first-of-type{border-top:0}.row span{color:var(--su)}.row b{text-align:right;font-weight:600;word-break:break-word}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px}
+.pg{background:#e3f4ec;color:var(--v)}.py{background:#fff4d6;color:#a86d00}.pr{background:#fde4e4;color:var(--no)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border:0;border-radius:12px;background:var(--v);color:#fff;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.sec{background:#fff;color:var(--v);border:1px solid var(--bo)}
+.btn:disabled{opacity:.5}
+.btns{display:flex;gap:10px}.btns .btn{flex:1}
+label{display:block;font-size:12px;font-weight:700;color:var(--su);margin:14px 0 6px}
+input,select{width:100%;height:48px;border:1px solid var(--bo);border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:var(--tx)}
+input:focus,select:focus{outline:2px solid var(--v);border-color:var(--v)}
+.nota{font-size:12px;color:var(--su);line-height:1.45}
+.aviso{background:#fff8e1;border:1px solid #f0d27a;border-radius:12px;padding:12px;font-size:13px;line-height:1.45;margin-top:12px}
+.ok{background:#e3f4ec;border:1px solid #9fd3bb;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.45;margin-bottom:12px}
+.err{background:#fde4e4;border:1px solid #f1a9a9;border-radius:12px;padding:12px;font-size:13.5px;margin:12px 0}
+.ficha-top{display:flex;gap:14px;align-items:flex-start}
+.foto{width:96px;height:128px;border-radius:12px;background:#e8eeec;flex:0 0 96px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--su);font-size:11px;text-align:center}
+.foto img{width:100%;height:100%;object-fit:cover}
+.grupo{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+.grupo>div{flex:1;border-radius:12px;padding:10px;background:#f3f6f5;font-size:12px;line-height:1.4}
+.grupo .g{font-size:22px;font-weight:900}
+.grupo .nuevo{background:#e3f4ec;border:1px solid #9fd3bb}
+.grupo .flecha{flex:0 0 auto;background:none;display:flex;align-items:center;font-size:20px;color:var(--su);padding:0}
+.cambio{font-size:13.5px;padding:8px 0;border-top:1px solid #eef1f0}.cambio:first-child{border-top:0}
+.cambio small{display:block;color:var(--su);font-size:11px;font-weight:700;text-transform:uppercase}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid #e6eaea;display:flex;z-index:9}
+#nav a{flex:1;text-align:center;font-size:10.5px;color:var(--su);padding:8px 2px 10px;cursor:pointer;user-select:none}
+#nav a i{display:block;font-style:normal;font-size:19px}#nav a.on{color:var(--v);font-weight:700}
+#cargando{position:fixed;inset:0;background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;z-index:20;text-align:center;padding:20px}
+.lg{height:110px}
+</style>
+</head>
+<body>
+<div id="cargando" class="oculto"></div>
+<div id="app">
+<div id="demo" class="demo oculto">DEMOSTRACIÓN · datos simulados · no se guarda nada</div>
+
+
+<!-- ========== INGRESO ========== -->
+<section id="s-login">
+  <div style="padding:36px 22px 0;text-align:center">
+    <img id="logoLogin" class="lg oculto" alt="Faustino Pre">
+    <div style="font-weight:900;font-size:22px;margin-top:12px">FAUSTINO <span style="color:var(--v)">PRE</span></div>
+    <div style="font-weight:800;font-size:18px;margin-top:2px">Aula Virtual</div>
+    <div class="nota" style="margin-top:4px">Ingreso de alumnos y padres de familia</div>
+  </div>
+  <div class="body" style="padding:20px 22px">
+    <div id="errLogin" class="err oculto"></div>
+    <label for="inCodigo">Código del alumno (8 dígitos)</label>
+    <input id="inCodigo" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="27010045">
+    <label for="inDni">DNI del alumno</label>
+    <input id="inDni" inputmode="numeric" maxlength="12" autocomplete="off" type="password" placeholder="••••••••">
+    <button class="btn" style="margin-top:22px" id="btnIngresar">Ingresar</button>
+    <p class="nota" style="margin-top:16px;text-align:center">El código está en el carnet y en el recibo de matrícula.</p>
+  </div>
+</section>
+
+
+<!-- ========== INICIO ========== -->
+<section id="s-inicio" class="oculto">
+  <div class="top"><div class="b">FAUSTINO <span>PRE</span> · AULA VIRTUAL</div><h2 id="hola"></h2><div class="s" id="sub1"></div></div>
+  <div class="body">
+    <div class="card" id="cardMeta"></div>
+    <div class="card">
+      <h3>Mi ficha</h3>
+      <p class="nota">Revisa tus datos de matrícula. Puedes actualizar tu carrera, tu celular y tu correo.</p>
+      <button class="btn" style="margin-top:12px" onclick="ir('ficha')">Ver mi ficha</button>
+    </div>
+    <div class="card"><h3>Muy pronto</h3><p class="nota">Asistencia con hora de ingreso, exámenes diarios, semanales y simulacros, “¿habría ingresado?”, test vocacional y clases en vivo y grabadas.</p></div>
+  </div>
+</section>
+
+
+<!-- ========== MI FICHA (solo lectura) ========== -->
+<section id="s-ficha" class="oculto">
+  <div class="top"><div class="b">FAUSTINO <span>PRE</span> · AULA VIRTUAL</div><h2>Mi ficha</h2><div class="s" id="sub2"></div></div>
+  <div class="body">
+    <div id="okFicha" class="ok oculto"></div>
+    <div class="card">
+      <div class="ficha-top">
+        <div class="foto" id="foto">Sin foto</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;font-size:16px;line-height:1.25" id="fNombre"></div>
+          <div class="nota" style="margin-top:4px" id="fPrograma"></div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" id="fEstados"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h3>Matrícula</h3><div id="secMatricula"></div></div>
+    <div class="card" id="cardPost"><h3>Postulación</h3><div id="secPost"></div></div>
+    <div class="card"><h3>Datos del alumno</h3><div id="secAlumno"></div></div>
+    <div class="card"><h3>Apoderado</h3><div id="secApoderado"></div></div>
+    <div class="card"><h3>Autorizaciones</h3><div id="secAut"></div></div>
+    <button class="btn" onclick="abrirEditar()">✏️ Editar</button>
+    <p class="nota" style="margin:12px 4px 0" id="notaOtros"></p>
+  </div>
+</section>
+
+
+<!-- ========== EDITAR ========== -->
+<section id="s-editar" class="oculto">
+  <div class="top"><div class="b">FAUSTINO <span>PRE</span> · AULA VIRTUAL</div><h2>Editar mi ficha</h2><div class="s">Solo carrera, celular y correo</div></div>
+  <div class="body">
+    <div id="errEditar" class="err oculto"></div>
+    <div class="card" id="boxCarrera">
+      <h3>Carrera a la que postulas</h3>
+      <label for="eCarrera" style="margin-top:0">Carrera (UNJFSC)</label>
+      <select id="eCarrera"></select>
+      <div id="eGrupo"></div>
+      <div class="aviso"><b>Importante:</b> el cambio de carrera <b>vale desde el siguiente examen</b>. Tus notas anteriores se quedan como están, con la carrera y el grupo con que se calificaron.</div>
+    </div>
+    <div class="card" id="boxCarreraEsc">
+      <h3>Carrera de referencia</h3>
+      <p class="nota">En el ciclo escolar la carrera de referencia la asigna tu tutora. Si quieres cambiarla, pídeselo a ella.</p>
+    </div>
+    <div class="card">
+      <h3>Contacto del alumno</h3>
+      <label for="eCel" style="margin-top:0">Celular / WhatsApp del alumno</label>
+      <input id="eCel" inputmode="numeric" maxlength="9" placeholder="9XXXXXXXX">
+      <label for="eCorreo">Correo electrónico</label>
+      <input id="eCorreo" type="email" maxlength="80" placeholder="nombre@gmail.com">
+    </div>
+    <div class="btns"><button class="btn sec" onclick="ir('ficha')">Cancelar</button><button class="btn" onclick="revisar()">Revisar cambios</button></div>
+  </div>
+</section>
+
+
+<!-- ========== CONFIRMAR ========== -->
+<section id="s-confirmar" class="oculto">
+  <div class="top"><div class="b">FAUSTINO <span>PRE</span> · AULA VIRTUAL</div><h2>Confirma los cambios</h2><div class="s">Revisa antes de guardar</div></div>
+  <div class="body">
+    <div id="errConfirmar" class="err oculto"></div>
+    <div class="card"><h3>Vas a cambiar</h3><div id="listaCambios"></div></div>
+    <div id="avisoConfirmar"></div>
+    <div class="btns" style="margin-top:12px"><button class="btn sec" onclick="ir('editar')">Volver</button><button class="btn" id="btnGuardar" onclick="guardar()">Confirmar</button></div>
+  </div>
+</section>
+
+
+<!-- ========== MUY PRONTO ========== -->
+<section id="s-pronto" class="oculto">
+  <div class="top"><div class="b">FAUSTINO <span>PRE</span> · AULA VIRTUAL</div><h2 id="prontoT"></h2><div class="s">Ciclo Verano 2027</div></div>
+  <div class="body"><div class="card"><h3>Muy pronto</h3><p class="nota">Esta sección se activa cuando empiecen las clases. Aquí verás tu información día a día.</p></div></div>
+</section>
+</div>
+
+
+<nav id="nav" class="oculto">
+  <a data-t="inicio" onclick="ir('inicio')"><i>🏠</i>Inicio</a>
+  <a data-t="ficha" onclick="ir('ficha')"><i>🪪</i>Mi ficha</a>
+  <a data-t="notas" onclick="pronto('notas','Mis notas')"><i>📝</i>Notas</a>
+  <a data-t="asistencia" onclick="pronto('asistencia','Asistencia')"><i>📅</i>Asistencia</a>
+  <a onclick="salir()"><i>🚪</i>Salir</a>
+</nav>
+
+
+<script>
+// URL del motor de la caja (Apps Script "CAJA FAUSTINO PRE", v2.6 con verFicha y actualizarFicha)
+const API = 'https://script.google.com/macros/s/AKfycbyDT0-KpfMPRKsj_4RPMszv0vBRQGCH2YYxNWvLko6qLVnYCwIMKicJDj2x8HHZQOWHJA/exec';
+const DEMO = new URLSearchParams(location.search).get('demo') === '1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GRADO = { '5TO': 'Estudiará 5.º', '4TO_O_MENOS': '4.º o menos', 'EGRESADO': 'Egresado', 'PASA_1': 'Pasará a 1.º', 'PASA_2': 'Pasará a 2.º', 'PASA_3': 'Pasará a 3.º', 'PASA_4': 'Pasará a 4.º' };
+const PESOS = { A: 'COM 2 · MAT 4 · CTA 3 · CCSS 1', B: 'COM 2 · MAT 3 · CTA 4 · CCSS 1', C: 'COM 4 · MAT 2 · CTA 1 · CCSS 3', D: 'COM 3 · MAT 2 · CTA 1 · CCSS 4' };
+let SES = null, R = null, PEND = null;
+
+
+function cargando(t) { $('cargando').textContent = t || ''; $('cargando').classList.toggle('oculto', !t); }
+function verErr(id, m) { const e = $(id); e.textContent = m || ''; e.classList.toggle('oculto', !m); if (m) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function guardarSes(s) { try { if (s) sessionStorage.setItem('fp_av', JSON.stringify(s)); else sessionStorage.removeItem('fp_av'); } catch (e) {} }
+function leerSes() { try { return JSON.parse(sessionStorage.getItem('fp_av') || 'null'); } catch (e) { return null; } }
+
+
+async function llamar(p) {
+  if (DEMO) return demoApi(p);
+  const q = new URLSearchParams(p).toString();
+  const r = await fetch(API + '?' + q);
+  return r.json();
+}
+
+
+// ---------- INGRESO ----------
+async function ingresar(codigo, dni, silencioso) {
+  codigo = String(codigo || '').replace(/\D/g, ''); dni = String(dni || '').trim();
+  if (codigo.length !== 8) { verErr('errLogin', 'El código tiene 8 dígitos. Lo encuentras en el carnet o en el recibo.'); return; }
+  if (dni.replace(/[^0-9A-Za-z]/g, '').length < 8) { verErr('errLogin', 'Escribe el DNI del alumno.'); return; }
+  verErr('errLogin', ''); cargando('Ingresando…');
+  try {
+    const j = await llamar({ accion: 'verFicha', codigo: codigo, dni: dni });
+    if (!j.ok) throw new Error(j.msg || 'No se pudo ingresar');
+    R = j; SES = { codigo: codigo, dni: dni }; guardarSes(SES);
+    pintar(); ir('inicio');
+  } catch (e) {
+    guardarSes(null);
+    if (!silencioso) verErr('errLogin', e.message && e.message !== 'Failed to fetch' ? e.message : 'No pudimos conectar. Revisa tu internet e inténtalo otra vez.');
+  } finally { cargando(''); }
+}
+$('btnIngresar').onclick = () => ingresar($('inCodigo').value, $('inDni').value);
+$('inDni').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnIngresar').click(); });
+function salir() { guardarSes(null); SES = null; R = null; $('inDni').value = ''; ir('login'); }
+
+
+async function recargar() {
+  const j = await llamar({ accion: 'verFicha', codigo: SES.codigo, dni: SES.dni });
+  if (!j.ok) throw new Error(j.msg); R = j; pintar();
+}
+
+
+// ---------- NAVEGACIÓN ----------
+function ir(k) {
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('oculto', s.id !== 's-' + k));
+  $('nav').classList.toggle('oculto', k === 'login');
+  const tab = ({ editar: 'ficha', confirmar: 'ficha' })[k] || k;
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
+  if (k !== 'ficha') $('okFicha').classList.add('oculto');
+  window.scrollTo(0, 0);
+}
+function pronto(k, t) { $('prontoT').textContent = t; ir('pronto'); document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === k)); }
+
+
+// ---------- PINTAR FICHA ----------
+const fila = (l, v) => '<div class="row"><span>' + esc(l) + '</span><b>' + (v === '' || v == null ? '—' : esc(v)) + '</b></div>';
+function grupoTxt(g) { return /^[A-D]$/.test(g) ? 'Grupo ' + g + ' (' + PESOS[g] + ')' : 'Sin grupo'; }
+function enmascarar(d) { d = String(d || ''); return d.length > 4 ? '••••' + d.slice(-4) : d; }
+function pintar() {
+  const f = R.ficha;
+  const nombre1 = (f.nombre.split(',')[1] || f.nombre).trim().split(' ')[0] || f.nombre;
+  $('hola').textContent = 'Hola, ' + nombre1;
+  $('sub1').textContent = f.productoTxt + ' · Código ' + f.codigo + ' · ' + f.ciclo;
+  $('sub2').textContent = f.nombre + ' · ' + f.codigo;
+  $('cardMeta').innerHTML = f.esPre
+    ? '<h3>Tu meta</h3><div style="font-size:16px;font-weight:800">' + esc(f.carrera || 'Aún no eliges carrera') + '</div><div class="nota" style="margin-top:4px">' + esc(grupoTxt(f.grupo)) + '</div>'
+    : '<h3>Tu programa</h3><div style="font-size:16px;font-weight:800">' + esc(f.productoTxt) + '</div><div class="nota" style="margin-top:4px">' + esc(GRADO[f.grado] || f.grado) + '</div>';
+  $('foto').innerHTML = f.foto ? '<img alt="Foto del alumno" src="' + esc(f.foto) + '">' : 'Sin foto';
+  $('fNombre').textContent = f.nombre;
+  $('fPrograma').textContent = f.productoTxt + ' · ' + f.ciclo;
+  $('fEstados').innerHTML = '<span class="pill ' + (f.estadoFicha === 'COMPLETA' ? 'pg">Ficha completa' : 'pr">Ficha incompleta') + '</span>' +
+    (f.carnet ? '<span class="pill py">Carnet: ' + esc(f.carnet) + '</span>' : '');
+  $('secMatricula').innerHTML = fila('Código', f.codigo) + fila('Programa', f.productoTxt) + fila('Año escolar 2027', GRADO[f.grado] || f.grado) +
+    fila('Fecha de matrícula', f.fechaMatricula) + (f.libro ? fila('Libro', f.libro) : '');
+  $('cardPost').classList.toggle('oculto', !f.esPre);
+  $('secPost').innerHTML = fila('Carrera', f.carrera) + fila('Grupo', grupoTxt(f.grupo)) + fila('Universidad', f.universidad);
+  $('secAlumno').innerHTML = fila('Apellidos y nombres', f.nombre) + fila('DNI', f.dni) + fila('Fecha de nacimiento', f.fechaNac) +
+    fila('Celular', f.celAlumno) + fila('Correo', f.correo) + fila('Dirección', f.direccion) + fila('Distrito', f.distrito) +
+    fila('Colegio', f.colegio) + (f.grado === 'EGRESADO' ? fila('Año de egreso', f.anioEgreso) : '');
+  $('secApoderado').innerHTML = fila('Nombre', f.apoderado) + fila('Vínculo', f.vinculo) + fila('DNI', enmascarar(f.dniApoderado)) + fila('Celular', f.celApoderado);
+  $('secAut').innerHTML = fila('Datos personales (Ley 29733)', f.autorizaDatos ? 'Sí' : 'No') + fila('Fotos en publicaciones', f.autorizaPublicidad ? 'Sí' : 'No');
+  const cel = String((R.academia && R.academia.celular) || '').replace(/\D/g, '');
+  $('notaOtros').innerHTML = 'Para corregir otros datos (nombre, DNI, apoderado, programa o pagos) acércate a secretaría' +
+    (cel ? ' o escríbenos por <a href="https://wa.me/51' + esc(cel.slice(-9)) + '" style="color:var(--v);font-weight:700">WhatsApp</a>' : '') + '.';
+}
+
+
+// ---------- EDITAR ----------
+function puedeCarrera() { return (R.editables || []).indexOf('carrera') >= 0; }
+function abrirEditar() {
+  const f = R.ficha; verErr('errEditar', '');
+  $('boxCarrera').classList.toggle('oculto', !puedeCarrera());
+  $('boxCarreraEsc').classList.toggle('oculto', puedeCarrera() || f.esPre);
+  if (puedeCarrera()) {
+    const enLista = R.carreras.some(c => c.carrera === f.carrera);
+    $('eCarrera').innerHTML = (enLista ? '' : '<option value="">' + esc(f.carrera ? f.carrera + ' (actual)' : 'Elige tu carrera…') + '</option>') +
+      R.carreras.map(c => '<option value="' + esc(c.carrera) + '">' + esc(c.carrera) + (/^[A-D]$/.test(c.grupo) ? ' · Grupo ' + c.grupo : '') + '</option>').join('');
+    $('eCarrera').value = enLista ? f.carrera : '';
+    mostrarGrupo();
+  }
+  $('eCel').value = f.celAlumno || ''; $('eCorreo').value = f.correo || '';
+  ir('editar');
+}
+function grupoDeLista(car) { const c = R.carreras.find(x => x.carrera === car); return c ? c.grupo : 'SIN GRUPO'; }
+function cajaGrupo(t, g, cls) { return '<div class="' + (cls || '') + '"><div>' + t + '</div><div class="g">' + (/^[A-D]$/.test(g) ? g : '—') + '</div><div>' + (/^[A-D]$/.test(g) ? PESOS[g] : 'Sin grupo') + '</div></div>'; }
+function mostrarGrupo() {
+  const f = R.ficha, nueva = $('eCarrera').value;
+  if (!nueva || nueva === f.carrera) { $('eGrupo').innerHTML = '<div class="grupo">' + cajaGrupo('Tu grupo actual', f.grupo) + '</div>'; return; }
+  const gN = grupoDeLista(nueva);
+  $('eGrupo').innerHTML = '<div class="grupo">' + cajaGrupo('Grupo actual', f.grupo) + '<div class="flecha">→</div>' + cajaGrupo('Grupo nuevo', gN, 'nuevo') + '</div>' +
+    '<p class="nota" style="margin-top:8px">' + (gN === f.grupo ? 'Sigues en el mismo grupo: tus exámenes se califican con los mismos puntos por área.' :
+      'Con el grupo ' + esc(gN) + ' cambian los puntos por pregunta correcta en los semanales y simulacros.') + '</p>';
+}
+$('eCarrera').addEventListener('change', mostrarGrupo);
+
+
+function revisar() {
+  const f = R.ficha, c = {}; verErr('errEditar', '');
+  if (puedeCarrera()) { const v = $('eCarrera').value; if (v && v !== f.carrera) c.carrera = v; }
+  const cel = $('eCel').value.replace(/\D/g, '');
+  if (cel !== String(f.celAlumno || '').replace(/\D/g, '')) {
+    if (!/^9\d{8}$/.test(cel)) { verErr('errEditar', 'El celular debe tener 9 dígitos y empezar con 9.'); return; }
+    c.celAlumno = cel;
+  }
+  const co = $('eCorreo').value.trim().toLowerCase();
+  if (co !== String(f.correo || '').trim().toLowerCase()) {
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(co) || co.length > 80) { verErr('errEditar', 'Escribe un correo válido (ej. nombre@gmail.com).'); return; }
+    c.correo = co;
+  }
+  if (!Object.keys(c).length) { verErr('errEditar', 'No cambiaste nada.'); return; }
+  PEND = c;
+  let h = '';
+  if (c.carrera) {
+    const gN = grupoDeLista(c.carrera);
+    h += '<div class="cambio"><small>Carrera</small>' + esc(f.carrera || '(sin carrera)') + ' → <b>' + esc(c.carrera) + '</b></div>';
+    h += '<div class="cambio"><small>Grupo</small>' + esc(/^[A-D]$/.test(f.grupo) ? f.grupo : 'Sin grupo') + ' → <b>' + esc(/^[A-D]$/.test(gN) ? gN : 'Sin grupo') + '</b>' + (gN !== f.grupo ? ' <span class="pill py">CAMBIA</span>' : ' <span class="pill pg">IGUAL</span>') + '</div>';
+  }
+  if (c.celAlumno) h += '<div class="cambio"><small>Celular</small>' + esc(f.celAlumno || '—') + ' → <b>' + esc(c.celAlumno) + '</b></div>';
+  if (c.correo) h += '<div class="cambio"><small>Correo</small>' + esc(f.correo || '—') + ' → <b>' + esc(c.correo) + '</b></div>';
+  $('listaCambios').innerHTML = h;
+  $('avisoConfirmar').innerHTML = c.carrera ? '<div class="aviso"><b>Vale desde el siguiente examen.</b> Tus notas anteriores no cambian. Tu tutora recibirá un aviso de tu cambio de carrera.</div>' : '';
+  verErr('errConfirmar', ''); ir('confirmar');
+}
+
+
+async function guardar() {
+  if (!PEND) return;
+  $('btnGuardar').disabled = true; cargando('Guardando…');
+  try {
+    const d = Object.assign({ codigo: SES.codigo, dni: SES.dni, origen: 'AULA_VIRTUAL' }, PEND);
+    const j = await llamar({ accion: 'actualizarFicha', d: JSON.stringify(d) });
+    if (!j.ok) throw new Error(j.msg || 'No se pudo guardar');
+    PEND = null;
+    await recargar();
+    let m = j.cambios && j.cambios.length ? '<b>¡Listo! Tu ficha se actualizó.</b>' : '<b>No había nada que cambiar.</b>';
+    if (j.aviso) m += '<br>' + esc(j.aviso);
+    if (j.cambioGrupo) m += '<br>Tu grupo ahora es <b>' + esc(j.grupo) + '</b> (antes ' + esc(j.grupoAntes) + ').';
+    ir('ficha'); $('okFicha').innerHTML = m; $('okFicha').classList.remove('oculto');
+  } catch (e) {
+    verErr('errConfirmar', e.message && e.message !== 'Failed to fetch' ? e.message : 'No pudimos guardar. Revisa tu internet e inténtalo otra vez.');
+  } finally { $('btnGuardar').disabled = false; cargando(''); }
+}
+
+
+// ---------- DEMOSTRACIÓN (datos simulados, ?demo=1) ----------
+const DEMO_DB = {
+  carreras: [['Ingeniería de Sistemas', 'A'], ['Ingeniería Civil', 'A'], ['Medicina Humana', 'B'], ['Enfermería', 'B'], ['Derecho y Ciencias Políticas', 'C'], ['Educación Primaria', 'C'], ['Administración', 'D'], ['Economía', 'D']],
+  alumnos: {
+    '27010045': { dni: '71234567', nombre: 'RAMOS CUEVA, Valeria Sofía', producto: 'PRE', productoTxt: 'Preuniversitario Full Day – Quinto de Secundaria', esPre: true, grado: '5TO', carrera: 'Medicina Humana', universidad: 'UNJFSC (Huacho)', celAlumno: '987654321', correo: 'valeria.ramos@gmail.com' },
+    '27020012': { dni: '72345678', nombre: 'TORRES DÍAZ, Mateo', producto: 'HIGH SCHOOL', productoTxt: 'Faustino High School', esPre: false, grado: 'PASA_3', carrera: '', universidad: '', celAlumno: '', correo: '' }
+  }, intentos: {}
+};
+function demoApi(p) {
+  return new Promise(res => setTimeout(() => {
+    try {
+      const c = DEMO_DB.carreras, gde = car => { const x = c.find(z => z[0] === car); return x ? x[1] : 'SIN GRUPO'; };
+      const d = p.accion === 'actualizarFicha' ? JSON.parse(p.d) : p;
+      const cod = String(d.codigo || '').replace(/\D/g, ''), a = DEMO_DB.alumnos[cod];
+      if ((DEMO_DB.intentos[cod] || 0) >= 5) return res({ ok: false, codigo: 'BLOQUEADO', msg: 'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.' });
+      if (!a || a.dni !== String(d.dni).replace(/\D/g, '')) { DEMO_DB.intentos[cod] = (DEMO_DB.intentos[cod] || 0) + 1; return res({ ok: false, codigo: 'NO_EXISTE', msg: 'El código y el DNI no coinciden con ninguna matrícula del Verano 2027' }); }
+      if (p.accion === 'verFicha') return res({ ok: true, ficha: { codigo: cod, dni: a.dni, nombre: a.nombre, ciclo: 'Verano 2027', producto: a.producto, productoTxt: a.productoTxt, esPre: a.esPre, grado: a.grado, fechaMatricula: '24/11/2026', libro: 'Entregado', estadoFicha: 'COMPLETA', fechaFicha: '24/11/2026', fechaNac: '12/03/2009', celAlumno: a.celAlumno, correo: a.correo, direccion: 'Av. Grau 123', distrito: 'Huacho', colegio: 'I.E. Luis Fabio Xammar', anioEgreso: '', apoderado: 'Rosa Cueva Medina', dniApoderado: '41234567', vinculo: 'Madre', celApoderado: '912345678', carrera: a.carrera, grupo: gde(a.carrera), universidad: a.universidad, autorizaDatos: true, autorizaPublicidad: false, foto: '', carnet: 'Impreso' },
+        editables: a.esPre ? ['carrera', 'celAlumno', 'correo'] : ['celAlumno', 'correo'], carreras: c.map(x => ({ carrera: x[0], grupo: x[1] })), academia: { celular: '999888777', direccion: 'Jr. Alfonso Ugarte 145, 3.er piso, Huacho' } });
+      const n = {}, ant = a.carrera, gA = gde(ant);
+      if (d.carrera !== undefined) { if (!a.esPre) return res({ ok: false, codigo: 'DATOS', msg: 'En el ciclo escolar la carrera de referencia la asigna la tutora' }); if (!c.some(z => z[0] === d.carrera)) return res({ ok: false, codigo: 'DATOS', msg: 'La carrera no está en la lista de carreras de la UNJFSC' }); n.carrera = d.carrera; }
+      if (d.celAlumno !== undefined) { if (!/^9\d{8}$/.test(String(d.celAlumno))) return res({ ok: false, codigo: 'DATOS', msg: 'El celular debe tener 9 dígitos y empezar con 9' }); n.celAlumno = d.celAlumno; }
+      if (d.correo !== undefined) n.correo = String(d.correo).toLowerCase();
+      const cambios = Object.keys(n).filter(k => n[k] !== a[k]).map(k => ({ carrera: 'CARRERA', celAlumno: 'CEL_ALUMNO', correo: 'CORREO' })[k]);
+      Object.assign(a, n);
+      const g = gde(a.carrera), cc = cambios.indexOf('CARRERA') >= 0;
+      res({ ok: true, codigo: cod, cambios: cambios, carrera: a.carrera, grupo: g, grupoAntes: gA, cambioGrupo: cc && g !== gA, aviso: cc ? 'El cambio de carrera vale desde el siguiente examen; tus notas anteriores no cambian.' : '' });
+    } catch (e) { res({ ok: false, msg: String(e.message || e) }); }
+  }, 250));
+}
+
+
+// ---------- ARRANQUE ----------
+(async function () {
+  if (DEMO) { $('demo').classList.remove('oculto'); $('inCodigo').value = '27010045'; $('inDni').value = '71234567'; }
+  llamar({ accion: 'logo' }).then(j => { if (j && j.logo) { $('logoLogin').src = j.logo; $('logoLogin').classList.remove('oculto'); } }).catch(() => {});
+  const s = leerSes();
+  if (s) { cargando('Abriendo tu Aula Virtual…'); await ingresar(s.codigo, s.dni, true); if (!R) ir('login'); }
+  else ir('login');
+})();
+</script>
+</body>
+</html>
