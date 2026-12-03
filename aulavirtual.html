@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2A5E">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Aula Virtual – FAUSTINO PRE</title>
+<!-- aulavirtual.html v4 (01-dic-2026): Mi ficha + E-AULA (🔴 En vivo por programa · 🎥 Grabadas) · instalable (manifest + service worker) -->
 <style>
 :root{--v:#0f7a55;--vo:#0b5e42;--am:#f4c21a;--gr:#f3f6f5;--tx:#17212b;--su:#6b7785;--bo:#d8dfdc;--ok:#0f7a55;--no:#b42828}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -47,6 +53,20 @@ input:focus,select:focus{outline:2px solid var(--v);border-color:var(--v)}
 #nav a i{display:block;font-style:normal;font-size:19px}#nav a.on{color:var(--v);font-weight:700}
 #cargando{position:fixed;inset:0;background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;z-index:20;text-align:center;padding:20px}
 .lg{height:110px}
+.curso{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid #eef1f0;background:none;padding:12px 2px;font:inherit;color:var(--tx);cursor:pointer}
+.curso:first-of-type{border-top:0}.curso small{color:var(--su);font-size:12px}
+.tema{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #e6eaea;border-radius:12px;background:#fff;padding:10px 12px;margin-bottom:8px;font:inherit;color:var(--tx);cursor:pointer}
+.tema .n{flex:0 0 32px;height:32px;border-radius:50%;background:#e3f4ec;color:var(--v);font-weight:800;display:flex;align-items:center;justify-content:center}
+.tema.pronto{background:#f6f7f7;color:#8a949c;cursor:default}.tema.pronto .n{background:#eceff0;color:#8a949c}
+.reproductor{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden}
+.reproductor iframe,.reproductor .ph{position:absolute;inset:0;width:100%;height:100%;border:0}
+.reproductor .ph{display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;text-align:center;padding:16px}
+.seg{display:flex;background:#eef1f0;border-radius:12px;padding:4px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font:inherit;font-weight:700;color:var(--su);cursor:pointer}.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vivo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #f3c9cd;border-radius:14px;background:#fff;padding:14px;margin-bottom:10px;font:inherit;color:var(--tx);cursor:pointer}
+.vivo .pt{flex:0 0 12px;height:12px;border-radius:50%;background:#E3263A;box-shadow:0 0 0 4px #fbe3e5}.vivo small{color:var(--su)}
+.eaula-card{cursor:pointer;border:2px solid var(--v)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.chip{border:1px solid #d6dedb;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;color:var(--tx);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}.chip small{font-weight:400;color:var(--su);font-size:11px}.chip.on{border-color:var(--v);background:#e3f4ec;color:var(--v)}
+.volver{border:0;background:none;color:#fff;font-size:13px;font-weight:700;padding:0;margin-bottom:6px;cursor:pointer;opacity:.9}
 </style>
 </head>
 <body>
@@ -79,13 +99,17 @@ input:focus,select:focus{outline:2px solid var(--v);border-color:var(--v)}
 <section id="s-inicio" class="oculto">
   <div class="top"><div class="b">FAUSTINO <span>PRE</span> · AULA VIRTUAL</div><h2 id="hola"></h2><div class="s" id="sub1"></div></div>
   <div class="body">
+    <div class="card eaula-card" onclick="abrirEaula()">
+      <div style="display:flex;align-items:center;gap:12px"><span style="font-size:30px">💻</span><div style="flex:1"><h3 style="margin:0">E-AULA</h3><p class="nota" id="eaulaTxt" style="margin:2px 0 0">Clases en vivo y grabadas</p></div><span style="font-size:22px;color:var(--su)">›</span></div>
+      <button class="btn" style="margin-top:12px">Entrar a E-AULA</button>
+    </div>
     <div class="card" id="cardMeta"></div>
     <div class="card">
       <h3>Mi ficha</h3>
       <p class="nota">Revisa tus datos de matrícula. Puedes actualizar tu carrera, tu celular y tu correo.</p>
       <button class="btn" style="margin-top:12px" onclick="ir('ficha')">Ver mi ficha</button>
     </div>
-    <div class="card"><h3>Muy pronto</h3><p class="nota">Asistencia con hora de ingreso, exámenes diarios, semanales y simulacros, “¿habría ingresado?”, test vocacional y clases en vivo y grabadas.</p></div>
+    <div class="card"><h3>Muy pronto</h3><p class="nota">Asistencia con hora de ingreso, exámenes diarios, semanales y simulacros, “¿habría ingresado?” y test vocacional.</p></div>
   </div>
 </section>
 
@@ -156,6 +180,35 @@ input:focus,select:focus{outline:2px solid var(--v);border-color:var(--v)}
 </section>
 
 
+<!-- ========== E-AULA ========== -->
+<section id="s-eaula" class="oculto">
+  <div class="top"><div class="b">FAUSTINO <span>PRE</span> · AULA VIRTUAL</div><h2>E-AULA</h2><div class="s">Clases en vivo y grabadas</div></div>
+  <div class="body">
+    <div class="seg"><button id="segVivo" class="on" onclick="verVivo()">🔴 En vivo</button><button id="segGrab" onclick="verGrabadas()">🎥 Grabadas</button></div>
+    <div id="panVivo">
+      <div id="errVivo" class="err oculto"></div>
+      <div id="listaVivo"></div>
+      <p class="nota" style="margin-top:6px">Toca tu clase para entrar al Zoom. El enlace es solo para alumnos de Faustino Pre: no lo compartas.</p>
+    </div>
+    <div id="panGrab" class="oculto"><div id="errClases" class="err oculto"></div><div id="listaCursos"></div></div>
+  </div>
+</section>
+<section id="s-temas" class="oculto">
+  <div class="top"><button class="volver" onclick="ir('eaula')">‹ Cursos</button><div class="b">FAUSTINO <span>PRE</span> · E-AULA · GRABADAS</div><h2 id="temasT"></h2><div class="s">Temas en el orden en que se dictaron</div></div>
+  <div class="body"><div id="listaTemas"></div></div>
+</section>
+<section id="s-video" class="oculto">
+  <div class="top"><button class="volver" id="volverTemas">‹ Temas</button><div class="b">FAUSTINO <span>PRE</span> · E-AULA · GRABADAS</div><h2 id="videoT"></h2><div class="s" id="videoS"></div></div>
+  <div class="body">
+    <div id="errVideo" class="err oculto"></div>
+    <div id="listaVideos" class="chips"></div>
+    <div class="reproductor" id="repro"></div>
+    <button class="btn sec" style="margin-top:12px" id="btnFull">⛶ Pantalla completa</button>
+    <p class="nota" style="margin-top:10px">El video es solo para alumnos de Faustino Pre. No lo compartas.</p>
+  </div>
+</section>
+
+
 <!-- ========== MUY PRONTO ========== -->
 <section id="s-pronto" class="oculto">
   <div class="top"><div class="b">FAUSTINO <span>PRE</span> · AULA VIRTUAL</div><h2 id="prontoT"></h2><div class="s">Ciclo Verano 2027</div></div>
@@ -167,6 +220,7 @@ input:focus,select:focus{outline:2px solid var(--v);border-color:var(--v)}
 <nav id="nav" class="oculto">
   <a data-t="inicio" onclick="ir('inicio')"><i>🏠</i>Inicio</a>
   <a data-t="ficha" onclick="ir('ficha')"><i>🪪</i>Mi ficha</a>
+  <a data-t="eaula" onclick="abrirEaula()"><i>💻</i>E-AULA</a>
   <a data-t="notas" onclick="pronto('notas','Mis notas')"><i>📝</i>Notas</a>
   <a data-t="asistencia" onclick="pronto('asistencia','Asistencia')"><i>📅</i>Asistencia</a>
   <a onclick="salir()"><i>🚪</i>Salir</a>
@@ -176,6 +230,8 @@ input:focus,select:focus{outline:2px solid var(--v);border-color:var(--v)}
 <script>
 // URL del motor de la caja (Apps Script "CAJA FAUSTINO PRE", v2.6 con verFicha y actualizarFicha)
 const API = 'https://script.google.com/macros/s/AKfycbyDT0-KpfMPRKsj_4RPMszv0vBRQGCH2YYxNWvLko6qLVnYCwIMKicJDj2x8HHZQOWHJA/exec';
+// URL del motor de NOTAS (Apps Script de NOTAS – VERANO 2027, CÓDIGO v6, publicado como app web): clases grabadas
+const API_NOTAS = 'https://script.google.com/macros/s/AKfycbwCPrCUiYxvx9ldTOlD8F5UHwFiihsGoiHlKq0t0YbkSqR0wH5-6_e8fuSoYPJBSYV9/exec';
 const DEMO = new URLSearchParams(location.search).get('demo') === '1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -216,7 +272,7 @@ async function ingresar(codigo, dni, silencioso) {
 }
 $('btnIngresar').onclick = () => ingresar($('inCodigo').value, $('inDni').value);
 $('inDni').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnIngresar').click(); });
-function salir() { guardarSes(null); SES = null; R = null; $('inDni').value = ''; ir('login'); }
+function salir() { pararVideo(); CLASES = null; VIVO = null; guardarSes(null); SES = null; R = null; $('inDni').value = ''; ir('login'); }
 
 
 async function recargar() {
@@ -229,7 +285,8 @@ async function recargar() {
 function ir(k) {
   document.querySelectorAll('section').forEach(s => s.classList.toggle('oculto', s.id !== 's-' + k));
   $('nav').classList.toggle('oculto', k === 'login');
-  const tab = ({ editar: 'ficha', confirmar: 'ficha' })[k] || k;
+  const tab = ({ editar: 'ficha', confirmar: 'ficha', temas: 'eaula', video: 'eaula' })[k] || k;
+  if (k !== 'video') pararVideo();
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
   if (k !== 'ficha') $('okFicha').classList.add('oculto');
   window.scrollTo(0, 0);
@@ -244,7 +301,8 @@ function enmascarar(d) { d = String(d || ''); return d.length > 4 ? '•••�
 function pintar() {
   const f = R.ficha;
   const nombre1 = (f.nombre.split(',')[1] || f.nombre).trim().split(' ')[0] || f.nombre;
-  $('hola').textContent = 'Hola, ' + nombre1;
+  $('hola').textContent = 'Hola, ' + nombre1.charAt(0).toUpperCase() + nombre1.slice(1).toLowerCase();
+  $('eaulaTxt').textContent = /SCHOOL/i.test(f.producto || '') ? 'Tus clases grabadas' : 'Clases en vivo y grabadas';
   $('sub1').textContent = f.productoTxt + ' · Código ' + f.codigo + ' · ' + f.ciclo;
   $('sub2').textContent = f.nombre + ' · ' + f.codigo;
   $('cardMeta').innerHTML = f.esPre
@@ -347,14 +405,129 @@ async function guardar() {
 }
 
 
+// ---------- MIS CLASES (clases grabadas) ----------
+// El link nunca está en la página: el motor de NOTAS entrega solo el ID del video, por clic,
+// después de validar código + DNI. No se guarda nada del video en el navegador.
+let CLASES = null, CURSO = null;
+async function llamarNotas(p) {
+  if (DEMO) return demoNotas(p);
+  if (!API_NOTAS) throw new Error('Las clases grabadas todavía no están conectadas.');
+  const r = await fetch(API_NOTAS + '?' + new URLSearchParams(p).toString());
+  return r.json();
+}
+const AREA_TXT = { COM: 'Comunicación', MAT: 'Matemática', CTA: 'Ciencia, Tecnología y Ambiente', CCSS: 'Ciencias Sociales' };
+let VIVO = null;
+function abrirEaula() { ir('eaula'); verVivo(); }
+function seg(v) { $('segVivo').classList.toggle('on', v); $('segGrab').classList.toggle('on', !v); $('panVivo').classList.toggle('oculto', !v); $('panGrab').classList.toggle('oculto', v); }
+async function verVivo() {
+  seg(true); verErr('errVivo', '');
+  if (VIVO) { pintarVivo(); return; }
+  $('listaVivo').innerHTML = '<p class="nota">Cargando…</p>';
+  try {
+    const j = await llamarNotas({ accion: 'envivo', codigo: SES.codigo, dni: SES.dni });
+    if (!j.ok) throw new Error(j.msg || 'No se pudo abrir las clases en vivo');
+    VIVO = j; pintarVivo();
+  } catch (e) { $('listaVivo').innerHTML = ''; verErr('errVivo', e.message && e.message !== 'Failed to fetch' ? e.message : 'No pudimos conectar. Revisa tu internet.'); }
+}
+function pintarVivo() {
+  $('listaVivo').innerHTML = VIVO.salas.length
+    ? VIVO.salas.map((x, i) => '<button class="vivo" data-i="' + i + '"><span class="pt"></span><span style="flex:1"><b>' + esc(x.etiqueta) + '</b><br><small>Entrar a la clase en vivo (Zoom)</small></span><span style="color:var(--su)">›</span></button>').join('')
+    : '<div class="card"><p class="nota" style="margin:0">' + esc(VIVO.aviso || 'Pronto estarán aquí tus clases en vivo.') + '</p></div>';
+  document.querySelectorAll('#listaVivo .vivo').forEach(b => b.onclick = () => entrarZoom(VIVO.salas[+b.dataset.i]));
+}
+// El link de Zoom se pide al motor en cada clic y se usa en el momento: no se escribe en la página ni se guarda.
+async function entrarZoom(sala) {
+  verErr('errVivo', '');
+  const w = DEMO ? null : window.open('', '_blank');
+  try {
+    const j = await llamarNotas({ accion: 'zoom', codigo: SES.codigo, dni: SES.dni, clave: sala.clave });
+    if (!j.ok || !/^https:\/\/([a-z0-9-]+\.)?zoom\.us\//i.test(j.link || '')) throw new Error(j.msg || 'No se pudo abrir la clase');
+    if (DEMO) { verErr('errVivo', 'DEMOSTRACIÓN: aquí se abre el Zoom de «' + sala.etiqueta + '».'); return; }
+    if (w) w.location.href = j.link; else location.href = j.link;
+  } catch (e) { if (w) w.close(); verErr('errVivo', e.message && e.message !== 'Failed to fetch' ? e.message : 'No pudimos conectar. Revisa tu internet.'); }
+}
+async function verGrabadas() {
+  seg(false); verErr('errClases', '');
+  if (CLASES) { pintarCursos(); return; }
+  $('listaCursos').innerHTML = '<p class="nota">Cargando cursos…</p>';
+  try {
+    const j = await llamarNotas({ accion: 'clases', codigo: SES.codigo, dni: SES.dni });
+    if (!j.ok) throw new Error(j.msg || 'No se pudo abrir tus clases');
+    CLASES = j.cursos; pintarCursos();
+  } catch (e) { $('listaCursos').innerHTML = ''; verErr('errClases', e.message && e.message !== 'Failed to fetch' ? e.message : 'No pudimos conectar. Revisa tu internet.'); }
+}
+function pintarCursos() {
+  let h = '', area = '';
+  CLASES.forEach((c, i) => {
+    if (c.area !== area) { if (area) h += '</div>'; area = c.area; h += '<div class="card"><h3>' + esc(AREA_TXT[area] || area) + '</h3>'; }
+    h += '<button class="curso" data-i="' + i + '"><span><b>' + esc(c.curso) + '</b><br><small>' + (c.disponibles ? c.disponibles + (c.disponibles === 1 ? ' tema con clases' : ' temas con clases') : 'Pronto 🎬') + '</small></span><span style="color:var(--su)">›</span></button>';
+  });
+  if (area) h += '</div>';
+  $('listaCursos').innerHTML = h || '<p class="nota">Aún no hay clases.</p>';
+  document.querySelectorAll('#listaCursos .curso').forEach(b => b.onclick = () => abrirCurso(CLASES[+b.dataset.i]));
+}
+function abrirCurso(c) {
+  CURSO = c; $('temasT').textContent = c.curso;
+  $('listaTemas').innerHTML = c.temas.length ? c.temas.map((t, i) => t.videos.length
+    ? '<button class="tema" data-i="' + i + '"><span class="n">' + t.n + '</span><span><b>' + esc(t.tema) + '</b><br><small class="nota">▶ ' + t.videos.map(v => esc(v.etiqueta)).join(' · ') + '</small></span></button>'
+    : '<div class="tema pronto"><span class="n">' + t.n + '</span><span><b>' + esc(t.tema) + '</b><br><small>' + esc(t.aviso || 'Pronto estará disponible 🎬') + '</small></span></div>').join('')
+    : '<div class="tema pronto"><span class="n">🎬</span><span><b>Pronto estará disponible 🎬</b><br><small>Aquí aparecerán las clases de ' + esc(c.curso) + ' apenas se dicten.</small></span></div>';
+  document.querySelectorAll('#listaTemas button.tema').forEach(b => b.onclick = () => abrirTema(CURSO.temas[+b.dataset.i]));
+  ir('temas');
+}
+function abrirTema(t) {
+  $('videoT').textContent = CURSO.curso + ' · ' + t.tema; $('videoS').textContent = 'Tema ' + t.n;
+  $('volverTemas').onclick = () => abrirCurso(CURSO);
+  $('listaVideos').innerHTML = t.videos.map((v, i) => '<button class="chip" data-i="' + i + '">' + esc(v.etiqueta) + '<small>' + esc(v.fecha) + '</small></button>').join('');
+  document.querySelectorAll('#listaVideos .chip').forEach(b => b.onclick = () => abrirVideo(t.videos[+b.dataset.i], b));
+  ir('video'); abrirVideo(t.videos[0], document.querySelector('#listaVideos .chip'));
+}
+async function abrirVideo(v, boton) {
+  document.querySelectorAll('#listaVideos .chip').forEach(b => b.classList.toggle('on', b === boton));
+  $('repro').innerHTML = '<div class="ph">Cargando la clase…</div>'; verErr('errVideo', '');
+  try {
+    const j = await llamarNotas({ accion: 'video', codigo: SES.codigo, dni: SES.dni, id: v.id });
+    if (!j.ok) throw new Error(j.msg || 'No se pudo abrir la clase');
+    if (!j.disponible || !/^[A-Za-z0-9_-]{11}$/.test(j.videoId || '')) { $('repro').innerHTML = '<div class="ph">' + esc(j.aviso || 'Pronto estará disponible 🎬') + '</div>'; return; }
+    if (DEMO) { $('repro').innerHTML = '<div class="ph">DEMOSTRACIÓN<br>Aquí se reproduce el video ' + esc(j.videoId) + '</div>'; return; }
+    $('repro').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + j.videoId + '?rel=0&modestbranding=1&playsinline=1" title="Clase" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  } catch (e) { $('repro').innerHTML = ''; verErr('errVideo', e.message && e.message !== 'Failed to fetch' ? e.message : 'No pudimos conectar. Revisa tu internet.'); }
+}
+function pararVideo() { const r = document.getElementById('repro'); if (r) r.innerHTML = ''; }
+$('btnFull').onclick = () => {
+  const el = $('repro').querySelector('iframe') || $('repro');
+  const f = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitEnterFullscreen;
+  if (f) f.call(el); else verErr('errVideo', 'Tu celular no permite pantalla completa aquí: usa el botón ⛶ del video.');
+};
+
+
 // ---------- DEMOSTRACIÓN (datos simulados, ?demo=1) ----------
 const DEMO_DB = {
   carreras: [['Ingeniería de Sistemas', 'A'], ['Ingeniería Civil', 'A'], ['Medicina Humana', 'B'], ['Enfermería', 'B'], ['Derecho y Ciencias Políticas', 'C'], ['Educación Primaria', 'C'], ['Administración', 'D'], ['Economía', 'D']],
   alumnos: {
     '27010045': { dni: '71234567', nombre: 'RAMOS CUEVA, Valeria Sofía', producto: 'PRE', productoTxt: 'Preuniversitario Full Day – Quinto de Secundaria', esPre: true, grado: '5TO', carrera: 'Medicina Humana', universidad: 'UNJFSC (Huacho)', celAlumno: '987654321', correo: 'valeria.ramos@gmail.com' },
+    '27019001': { dni: '73456789', nombre: 'QUISPE ROJAS, ALISON', producto: '360', productoTxt: 'Preparación 360 – Medicina', esPre: true, grado: 'EGRESADO', carrera: 'Medicina Humana', universidad: 'UNJFSC (Huacho)', celAlumno: '987111222', correo: 'alison@gmail.com' },
+    '27019002': { dni: '74567890', nombre: 'LEÓN PAZ, Marco Antonio', producto: 'CPU', productoTxt: 'Paralelo CPU', esPre: true, grado: 'EGRESADO', carrera: 'Ingeniería Civil', universidad: 'UNJFSC (Huacho)', celAlumno: '987333444', correo: 'marco@gmail.com' },
     '27020012': { dni: '72345678', nombre: 'TORRES DÍAZ, Mateo', producto: 'HIGH SCHOOL', productoTxt: 'Faustino High School', esPre: false, grado: 'PASA_3', carrera: '', universidad: '', celAlumno: '', correo: '' }
   }, intentos: {}
 };
+function demoNotas(p) {
+  return new Promise(res => setTimeout(() => {
+    const a = DEMO_DB.alumnos[p.codigo];
+    if (!a || a.dni !== p.dni) return res({ ok: false, codigo: 'NO_EXISTE', msg: 'El código y el DNI no coinciden con ninguna matrícula del Verano 2027' });
+    const cursos = [['COM','Lenguaje'],['COM','Literatura'],['COM','Razonamiento Verbal'],['MAT','Álgebra'],['MAT','Aritmética'],['MAT','Geometría'],['MAT','Trigonometría'],['MAT','Estadística'],['CTA','Biología'],['CTA','Química'],['CTA','Física'],['CTA','Anatomía'],['CCSS','Historia del Perú'],['CCSS','Historia Universal'],['CCSS','Geografía'],['CCSS','Psicología'],['CCSS','Filosofía'],['CCSS','Economía'],['CCSS','Educación Cívica']];
+    const T = { 'Álgebra': [{ n: 2, tema: 'Productos notables', videos: [{ id: 'd1', etiqueta: 'Clase 1', fecha: '08/01/2027' }, { id: 'd2', etiqueta: 'Clase 2', fecha: '11/01/2027' }, { id: 'd3', etiqueta: 'Refuerzo', fecha: '08/01/2027' }, { id: 'd4', etiqueta: 'Clase 360', fecha: '08/01/2027' }] },
+                       { n: 1, tema: 'Tema 1', videos: [{ id: 'd5', etiqueta: 'Clase', fecha: '12/01/2027' }] },
+                       { n: 3, tema: 'Tema 3', videos: [], aviso: 'Pronto estará disponible 🎬' }],
+                'Biología': [{ n: 1, tema: 'La célula', videos: [{ id: 'd6', etiqueta: 'Clase', fecha: '06/01/2027' }] }] };
+    const prog = /SCHOOL/.test(a.producto) ? 'ESCOLAR' : /360/.test(a.producto) ? '360' : /CPU/.test(a.producto) ? 'CPU' : 'PRE';
+    const SALAS = [['ZOOM_L1', 'Turno mañana', ['360', 'PRE']], ['ZOOM_L2', 'Refuerzos de la tarde', ['360', 'PRE', 'CPU']], ['ZOOM_L3', 'Última clase de la tarde', ['360', 'CPU']], ['ZOOM_L4', 'Exclusivo 360 · L-V 8:30 p. m.', ['360']]];
+    if (p.accion === 'envivo') return res(prog === 'ESCOLAR' ? { ok: true, programa: prog, salas: [], aviso: 'El ciclo escolar no tiene clases en vivo. Tus clases grabadas están en 🎥 Grabadas.' } : { ok: true, programa: prog, salas: SALAS.filter(x => x[2].includes(prog)).map(x => ({ clave: x[0], etiqueta: x[1] })) });
+    if (p.accion === 'zoom') { const x = SALAS.find(y => y[0] === p.clave && y[2].includes(prog)); return res(x ? { ok: true, link: 'https://us06web.zoom.us/j/0000000000' } : { ok: false, codigo: 'NO_CORRESPONDE', msg: 'Esa clase en vivo no es de tu programa' }); }
+    if (p.accion === 'video') return res(/^d\d$/.test(p.id) ? { ok: true, disponible: true, videoId: 'DEMO000000' + p.id.slice(1) } : { ok: false, codigo: 'NO_EXISTE', msg: 'Esa clase no existe' });
+    res({ ok: true, cursos: cursos.map(([ar, c]) => { const temas = T[c] || []; return { area: ar, curso: c, temas, disponibles: temas.filter(t => t.videos.length).length }; }) });
+  }, 200));
+}
 function demoApi(p) {
   return new Promise(res => setTimeout(() => {
     try {
@@ -386,6 +559,10 @@ function demoApi(p) {
   if (s) { cargando('Abriendo tu Aula Virtual…'); await ingresar(s.codigo, s.dni, true); if (!R) ir('login'); }
   else ir('login');
 })();
+</script>
+<script>
+// App instalable: el service worker guarda solo la página (sin datos del alumno ni links)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
