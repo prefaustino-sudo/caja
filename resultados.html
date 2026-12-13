@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2A5E"><link rel="icon" href="icon-192.png">
+<title>Resultados del simulacro – FAUSTINO PRE</title>
+<!-- resultados.html v1 (07-dic-2026) · Notas y portal. Enlace libre del evento: cada participante escribe su código y ve SOLO su resultado.
+     El motor de NOTAS (acción 'resultado') responde solo si el examen tiene PUBLICAR = SI en EXAMENES (col P). Nada se guarda en el navegador. -->
+<style>
+:root{--az:#1B2A5E;--rj:#E3263A;--vd:#2DA84A;--am:#FFE600;--tx:#17212b;--su:#6b7785;--bo:#e4e8ee}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f5f8;color:var(--tx)}
+header{background:var(--az);color:#fff;padding:22px 18px 26px;text-align:center}
+header img{width:72px;height:72px;border-radius:14px}header .b{font-weight:800;letter-spacing:.08em;font-size:13px;margin-top:8px}
+header h1{margin:6px 0 2px;font-size:22px}header p{margin:0;opacity:.85;font-size:14px}
+main{max-width:460px;margin:-14px auto 30px;padding:0 14px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 1px 4px rgba(20,30,60,.08);margin-bottom:12px}
+label{font-size:13px;color:var(--su);font-weight:600}
+input{width:100%;font-size:22px;letter-spacing:.12em;text-align:center;padding:12px;border:2px solid var(--bo);border-radius:12px;margin:6px 0 12px;font-weight:700}
+input:focus{outline:none;border-color:var(--az)}
+button{width:100%;border:0;background:var(--rj);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:14px;border-radius:12px;cursor:pointer}
+button:disabled{opacity:.6}
+.err{background:#fdecee;color:#9b1c2b;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.oculto{display:none}
+.nom{font-size:20px;font-weight:800}.mini{color:var(--su);font-size:13px}
+.big{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:12px 0 4px}.big b{font-size:52px;color:var(--az);line-height:1}.big span{color:var(--su);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.box{border:1px solid var(--bo);border-radius:12px;padding:10px;text-align:center}.box b{display:block;font-size:22px;color:var(--az)}.box small{color:var(--su);font-size:12px}
+.ing{margin-top:12px;border-radius:12px;padding:14px;text-align:center;font-weight:800;font-size:17px}
+.ing.ce{background:#fff6cc;color:#6b5400}.ing.si{background:#e6f6ea;color:#17652d}.ing.no{background:#fdecee;color:#9b1c2b}.ing.sc{background:#eef1f6;color:var(--su)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid var(--bo);text-align:center}th{color:var(--su);font-size:12px}td:first-child,th:first-child{text-align:left}
+.cta{display:block;text-align:center;background:var(--vd);color:#fff;text-decoration:none;font-weight:800;padding:14px;border-radius:12px;margin-top:6px}
+.demo{background:var(--am);color:#111;text-align:center;font-size:12px;font-weight:700;padding:6px}
+</style></head>
+<body>
+<div id="demo" class="demo oculto">DEMOSTRACIÓN · datos simulados</div>
+<header>
+  <img src="icon-192.png" alt="Faustino Pre">
+  <div class="b">FAUSTINO PRE</div>
+  <h1 id="titulo">Resultados del simulacro</h1>
+  <p>Escribe tu código y mira tu puntaje</p>
+</header>
+<main>
+  <div class="card">
+    <label for="cod">Tu código (el de tu carnet o el que te dieron el día del examen)</label>
+    <input id="cod" inputmode="numeric" maxlength="8" placeholder="00000000" autocomplete="off">
+    <button id="ver">Ver mi resultado</button>
+    <div id="err" class="err oculto"></div>
+  </div>
+  <div id="res" class="oculto">
+    <div class="card">
+      <div class="nom" id="rNom"></div>
+      <div class="mini" id="rCar"></div>
+      <div class="big"><b id="rPun"></b><span>/ 200</span></div>
+      <div class="mini" style="text-align:center" id="rEx"></div>
+      <div class="grid">
+        <div class="box"><b id="rPue"></b><small>puesto general</small></div>
+        <div class="box"><b id="rPueC"></b><small>puesto en tu carrera</small></div>
+      </div>
+      <div id="rIng" class="ing"></div>
+      <div class="mini" id="rMin" style="text-align:center;margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <b>Por área</b>
+      <table><thead><tr><th>Área</th><th>Correctas</th><th>Incorrectas</th><th>En blanco</th></tr></thead><tbody id="rAre"></tbody></table>
+      <p class="mini" style="margin-bottom:0">Puntaje = correctas × peso de tu grupo − 0.1 por incorrecta (como el examen de admisión UNJFSC).</p>
+    </div>
+    <div class="card">
+      <b>¿Quieres ingresar en el próximo examen?</b>
+      <p class="mini">Prepárate en el Ciclo Verano 2027 de Faustino Pre. Inicio: 06 de enero.</p>
+      <a class="cta" id="wa" target="_blank" rel="noopener">Quiero información por WhatsApp</a>
+    </div>
+  </div>
+</main>
+<script>
+// URL del motor de NOTAS (app web publicada, CÓDIGO v8)
+const API_NOTAS = 'https://script.google.com/macros/s/AKfycbwCPrCUiYxvx9ldTOlD8F5UHwFiihsGoiHlKq0t0YbkSqR0wH5-6_e8fuSoYPJBSYV9/exec';
+const WHATSAPP = '51940029560';
+const DEMO = new URLSearchParams(location.search).has('demo');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+if (DEMO) $('demo').classList.remove('oculto');
+function err(t) { $('err').textContent = t; $('err').classList.toggle('oculto', !t); }
+async function pedir(codigo) {
+  if (DEMO) return demo(codigo);
+  const r = await fetch(API_NOTAS + '?' + new URLSearchParams({ accion: 'resultado', codigo }).toString());
+  return r.json();
+}
+$('cod').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
+$('cod').addEventListener('keydown', e => { if (e.key === 'Enter') ver(); });
+$('ver').onclick = ver;
+async function ver() {
+  const c = $('cod').value; err(''); $('res').classList.add('oculto');
+  if (c.length !== 8) { err('El código tiene 8 dígitos.'); return; }
+  $('ver').disabled = true; $('ver').textContent = 'Buscando…';
+  try {
+    const j = await pedir(c);
+    if (!j.ok) throw new Error(j.msg || 'No se pudo buscar');
+    if (!j.publicado || !j.encontrado) { err(j.aviso || 'No encontramos ese código.'); return; }
+    pintar(j);
+  } catch (e) { err(e.message && e.message !== 'Failed to fetch' ? e.message : 'No pudimos conectar. Revisa tu internet e inténtalo otra vez.'); }
+  finally { $('ver').disabled = false; $('ver').textContent = 'Ver mi resultado'; }
+}
+const n1 = x => x == null || x === '' ? '—' : (Math.round(Number(x) * 10) / 10).toString();
+function pintar(j) {
+  $('titulo').textContent = j.examen;
+  $('rNom').textContent = '¡Hola, ' + j.nombre + '!';
+  $('rCar').textContent = j.carrera + (j.grupo && /^[ABCD]$/.test(j.grupo) ? ' · Grupo ' + j.grupo : '');
+  $('rPun').textContent = n1(j.puntaje);
+  $('rEx').textContent = j.fecha ? 'Simulacro del ' + j.fecha : '';
+  $('rPue').textContent = j.puesto + ' de ' + j.total;
+  $('rPueC').textContent = j.puestoCarrera ? j.puestoCarrera + ' de ' + j.totalCarrera : '—';
+  const se = String(j.semaforo || '').toUpperCase();
+  $('rIng').className = 'ing ' + (se === 'VERDE' ? 'si' : se === 'AMARILLO' ? 'ce' : se === 'ROJO' ? 'no' : 'sc');
+  $('rIng').textContent = se === 'VERDE' ? '🟢 ¡Con este puntaje habrías ingresado!' : se === 'AMARILLO' ? '🟡 ¡Estuviste cerca! Te faltaron ' + n1(j.minimo - j.puntaje) + ' puntos' : se === 'ROJO' ? '🔴 Con este puntaje no habrías ingresado' : 'Sin puntaje de referencia para tu carrera';
+  $('rMin').textContent = j.minimo != null ? 'Se compara con el último ingresante de ' + j.carrera + ' (modalidad ' + (j.modalidad === 'ORDINARIO' ? 'Ordinario' : j.modalidad === 'CPU' ? 'CPU' : 'Quinto de secundaria') + '): ' + n1(j.minimo) + ' puntos' : '';
+  $('rAre').innerHTML = (j.areas || []).map(a => '<tr><td>' + esc(a.area) + '</td><td>' + n1(a.correctas) + '</td><td>' + n1(a.incorrectas) + '</td><td>' + n1(a.blancos) + '</td></tr>').join('');
+  $('wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, di el simulacro y quiero información del Ciclo Verano 2027 para ' + j.carrera + '.');
+  $('res').classList.remove('oculto');
+}
+function demo(c) {
+  return new Promise(res => setTimeout(() => {
+    if (c === '26000001') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Maria A.', carrera: 'Medicina Humana', grupo: 'B', puntaje: 151.3, maximo: 200, puesto: 4, total: 62, puestoCarrera: 2, totalCarrera: 9, modalidad: 'QUINTO', minimo: 127.2, meta: 140, semaforo: 'VERDE', habriaIngresado: 'SÍ',
+      areas: [{ area: 'COM', correctas: 14, incorrectas: 4, blancos: 2 }, { area: 'MAT', correctas: 12, incorrectas: 6, blancos: 2 }, { area: 'CTA', correctas: 13, incorrectas: 5, blancos: 2 }, { area: 'CCSS', correctas: 11, incorrectas: 7, blancos: 2 }] });
+    else if (c === '27090001') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Rosa P.', carrera: 'Ingeniería Civil', grupo: 'A', puntaje: 74.6, maximo: 200, puesto: 41, total: 62, puestoCarrera: 5, totalCarrera: 6, modalidad: 'ORDINARIO', minimo: 87.5, meta: 97, semaforo: 'ROJO', habriaIngresado: 'NO',
+      areas: [{ area: 'COM', correctas: 8, incorrectas: 6, blancos: 6 }, { area: 'MAT', correctas: 7, incorrectas: 9, blancos: 4 }, { area: 'CTA', correctas: 6, incorrectas: 8, blancos: 6 }, { area: 'CCSS', correctas: 9, incorrectas: 5, blancos: 6 }] });
+    else if (c === '27090002') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Juan P.', carrera: 'Ingeniería Civil', grupo: 'A', puntaje: 82.3, maximo: 200, puesto: 20, total: 62, puestoCarrera: 3, totalCarrera: 6, modalidad: 'QUINTO', minimo: 87.5, meta: 97, semaforo: 'AMARILLO', habriaIngresado: 'NO',
+      areas: [{ area: 'COM', correctas: 9, incorrectas: 6, blancos: 5 }, { area: 'MAT', correctas: 9, incorrectas: 7, blancos: 4 }, { area: 'CTA', correctas: 8, incorrectas: 7, blancos: 5 }, { area: 'CCSS', correctas: 10, incorrectas: 5, blancos: 5 }] });
+    else res({ ok: true, publicado: true, encontrado: false, aviso: 'No encontramos ese código en este examen. Revisa el número de tu carnet.' });
+  }, 250));
+}
+</script>
+</body></html>
