@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1B2A5E"><link rel="icon" href="icon-192.png">
 <title>Resultados del simulacro – FAUSTINO PRE</title>
-<!-- resultados.html v1 (07-dic-2026) · Notas y portal. Enlace libre del evento: cada participante escribe su código y ve SOLO su resultado.
+<!-- resultados.html v2 (13-dic-2026: puesto en el examen de abril 2026 y 'ya te falta poco'); v1 (07-dic-2026) · Notas y portal. Enlace libre del evento: cada participante escribe su código y ve SOLO su resultado.
      El motor de NOTAS (acción 'resultado') responde solo si el examen tiene PUBLICAR = SI en EXAMENES (col P). Nada se guarda en el navegador. -->
 <style>
 :root{--az:#1B2A5E;--rj:#E3263A;--vd:#2DA84A;--am:#FFE600;--tx:#17212b;--su:#6b7785;--bo:#e4e8ee}
@@ -28,6 +28,7 @@ button:disabled{opacity:.6}
 .ing.ce{background:#fff6cc;color:#6b5400}.ing.si{background:#e6f6ea;color:#17652d}.ing.no{background:#fdecee;color:#9b1c2b}.ing.sc{background:#eef1f6;color:var(--su)}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid var(--bo);text-align:center}th{color:var(--su);font-size:12px}td:first-child,th:first-child{text-align:left}
 .cta{display:block;text-align:center;background:var(--vd);color:#fff;text-decoration:none;font-weight:800;padding:14px;border-radius:12px;margin-top:6px}
+.abr{margin-top:10px;border:2px dashed var(--az);border-radius:12px;padding:12px;text-align:center;font-size:15px;line-height:1.35}.abr b{font-size:20px;color:var(--az)}
 .demo{background:var(--am);color:#111;text-align:center;font-size:12px;font-weight:700;padding:6px}
 </style></head>
 <body>
@@ -56,6 +57,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}th,td{pa
         <div class="box"><b id="rPueC"></b><small>puesto en tu carrera</small></div>
       </div>
       <div id="rIng" class="ing"></div>
+      <div id="rAbr" class="abr oculto"></div>
       <div class="mini" id="rMin" style="text-align:center;margin-top:8px"></div>
     </div>
     <div class="card">
@@ -71,7 +73,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}th,td{pa
   </div>
 </main>
 <script>
-// URL del motor de NOTAS (app web publicada, CÓDIGO v8)
+// URL del motor de NOTAS (app web publicada, CÓDIGO v10)
 const API_NOTAS = 'https://script.google.com/macros/s/AKfycbwCPrCUiYxvx9ldTOlD8F5UHwFiihsGoiHlKq0t0YbkSqR0wH5-6_e8fuSoYPJBSYV9/exec';
 const WHATSAPP = '51940029560';
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -110,19 +112,25 @@ function pintar(j) {
   $('rPueC').textContent = j.puestoCarrera ? j.puestoCarrera + ' de ' + j.totalCarrera : '—';
   const se = String(j.semaforo || '').toUpperCase();
   $('rIng').className = 'ing ' + (se === 'VERDE' ? 'si' : se === 'AMARILLO' ? 'ce' : se === 'ROJO' ? 'no' : 'sc');
-  $('rIng').textContent = se === 'VERDE' ? '🟢 ¡Con este puntaje habrías ingresado!' : se === 'AMARILLO' ? '🟡 ¡Estuviste cerca! Te faltaron ' + n1(j.minimo - j.puntaje) + ' puntos' : se === 'ROJO' ? '🔴 Con este puntaje no habrías ingresado' : 'Sin puntaje de referencia para tu carrera';
-  $('rMin').textContent = j.minimo != null ? 'Se compara con el último ingresante de ' + j.carrera + ' (modalidad ' + (j.modalidad === 'ORDINARIO' ? 'Ordinario' : j.modalidad === 'CPU' ? 'CPU' : 'Quinto de secundaria') + '): ' + n1(j.minimo) + ' puntos' : '';
+  const mod = j.modalidad === 'ORDINARIO' ? 'Ordinario' : j.modalidad === 'CPU' ? 'CPU' : 'Quinto de secundaria';
+  const faltan = j.faltan != null ? j.faltan : (j.minimo != null ? Math.max(0, Math.round((j.minimo - j.puntaje) * 10) / 10) : 0);
+  $('rIng').textContent = se === 'VERDE' ? '🟢 ¡Con este puntaje habrías ingresado!' : se === 'AMARILLO' ? '🟡 ¡Ya te falta poco! Te faltaron ' + n1(faltan) + ' puntos' : se === 'ROJO' ? '🔴 Con este puntaje aún no habrías ingresado (te faltaron ' + n1(faltan) + ' puntos)' : 'Sin puntaje de referencia para tu carrera';
+  if (j.abril && j.abril.puesto) {
+    $('rAbr').innerHTML = 'En el examen de admisión UNJFSC de <b style="font-size:15px">abril 2026</b> (' + esc(mod) + '), en ' + esc(j.carrera) + ' habrías quedado en el puesto<br><b>' + j.abril.puesto + '.º de ' + j.abril.postulantes + '</b><br><span class="mini">Había ' + j.abril.vacantes + ' vacantes · el último ingresante sacó ' + n1(j.minimo) + ' puntos</span>';
+    $('rAbr').classList.remove('oculto');
+  } else $('rAbr').classList.add('oculto');
+  $('rMin').textContent = j.minimo != null && !(j.abril && j.abril.puesto) ? 'Se compara con el último ingresante de ' + j.carrera + ' (modalidad ' + mod + '): ' + n1(j.minimo) + ' puntos' : '';
   $('rAre').innerHTML = (j.areas || []).map(a => '<tr><td>' + esc(a.area) + '</td><td>' + n1(a.correctas) + '</td><td>' + n1(a.incorrectas) + '</td><td>' + n1(a.blancos) + '</td></tr>').join('');
   $('wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, di el simulacro y quiero información del Ciclo Verano 2027 para ' + j.carrera + '.');
   $('res').classList.remove('oculto');
 }
 function demo(c) {
   return new Promise(res => setTimeout(() => {
-    if (c === '26000001') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Maria A.', carrera: 'Medicina Humana', grupo: 'B', puntaje: 151.3, maximo: 200, puesto: 4, total: 62, puestoCarrera: 2, totalCarrera: 9, modalidad: 'QUINTO', minimo: 127.2, meta: 140, semaforo: 'VERDE', habriaIngresado: 'SÍ',
+    if (c === '26000001') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Maria A.', carrera: 'Medicina Humana', grupo: 'B', puntaje: 151.3, maximo: 200, puesto: 4, total: 62, puestoCarrera: 2, totalCarrera: 9, modalidad: 'QUINTO', minimo: 127.2, meta: 140, semaforo: 'VERDE', habriaIngresado: 'SÍ', abril: { puesto: 5, postulantes: 165, vacantes: 5 },
       areas: [{ area: 'COM', correctas: 14, incorrectas: 4, blancos: 2 }, { area: 'MAT', correctas: 12, incorrectas: 6, blancos: 2 }, { area: 'CTA', correctas: 13, incorrectas: 5, blancos: 2 }, { area: 'CCSS', correctas: 11, incorrectas: 7, blancos: 2 }] });
-    else if (c === '27090001') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Rosa P.', carrera: 'Ingeniería Civil', grupo: 'A', puntaje: 74.6, maximo: 200, puesto: 41, total: 62, puestoCarrera: 5, totalCarrera: 6, modalidad: 'ORDINARIO', minimo: 87.5, meta: 97, semaforo: 'ROJO', habriaIngresado: 'NO',
+    else if (c === '27090001') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Rosa P.', carrera: 'Ingeniería Civil', grupo: 'A', puntaje: 74.6, maximo: 200, puesto: 41, total: 62, puestoCarrera: 5, totalCarrera: 6, modalidad: 'ORDINARIO', minimo: 87.5, meta: 97, semaforo: 'ROJO', habriaIngresado: 'NO', abril: { puesto: 46, postulantes: 124, vacantes: 10 },
       areas: [{ area: 'COM', correctas: 8, incorrectas: 6, blancos: 6 }, { area: 'MAT', correctas: 7, incorrectas: 9, blancos: 4 }, { area: 'CTA', correctas: 6, incorrectas: 8, blancos: 6 }, { area: 'CCSS', correctas: 9, incorrectas: 5, blancos: 6 }] });
-    else if (c === '27090002') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Juan P.', carrera: 'Ingeniería Civil', grupo: 'A', puntaje: 82.3, maximo: 200, puesto: 20, total: 62, puestoCarrera: 3, totalCarrera: 6, modalidad: 'QUINTO', minimo: 87.5, meta: 97, semaforo: 'AMARILLO', habriaIngresado: 'NO',
+    else if (c === '27090002') res({ ok: true, publicado: true, encontrado: true, examen: 'Simulacro Exploración', fecha: '13/12/2026', nombre: 'Juan P.', carrera: 'Ingeniería Civil', grupo: 'A', puntaje: 82.3, maximo: 200, puesto: 20, total: 62, puestoCarrera: 3, totalCarrera: 6, modalidad: 'QUINTO', minimo: 87.5, meta: 97, semaforo: 'AMARILLO', habriaIngresado: 'NO', abril: { puesto: 12, postulantes: 122, vacantes: 5 },
       areas: [{ area: 'COM', correctas: 9, incorrectas: 6, blancos: 5 }, { area: 'MAT', correctas: 9, incorrectas: 7, blancos: 4 }, { area: 'CTA', correctas: 8, incorrectas: 7, blancos: 5 }, { area: 'CCSS', correctas: 10, incorrectas: 5, blancos: 5 }] });
     else res({ ok: true, publicado: true, encontrado: false, aviso: 'No encontramos ese código en este examen. Revisa el número de tu carnet.' });
   }, 250));
