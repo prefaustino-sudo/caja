@@ -83,7 +83,7 @@ if (DEMO) $('demo').classList.remove('oculto');
 function err(t) { $('err').textContent = t; $('err').classList.toggle('oculto', !t); }
 async function pedir(codigo) {
   if (DEMO) return demo(codigo);
-  const r = await fetch(API_NOTAS + '?' + new URLSearchParams({ accion: 'resultado', codigo }).toString());
+  const r = await fetch(API_NOTAS + '?' + new URLSearchParams({ accion: 'resultado', codigo, t: Date.now() }).toString(), { cache: 'no-store' });
   return r.json();
 }
 $('cod').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
