@@ -300,7 +300,7 @@ function grupoTxt(g) { return /^[A-D]$/.test(g) ? 'Grupo ' + g + ' (' + PESOS[g]
 function enmascarar(d) { d = String(d || ''); return d.length > 4 ? '••••' + d.slice(-4) : d; }
 function pintar() {
   const f = R.ficha;
-  const nombre1 = (f.nombre.split(',')[1] || f.nombre).trim().split(' ')[0] || f.nombre;
+  const nombre1 = (() => { const n = String(f.nombre || '').trim(); if (n.includes(',')) return n.split(',')[1].trim().split(/\s+/)[0]; const w = n.split(/\s+/); return w.length >= 3 ? w[2] : w[w.length - 1]; })() || f.nombre;   // 15-dic: 'Apellido Apellido Nombre' sin coma → tercera palabra
   $('hola').textContent = 'Hola, ' + nombre1.charAt(0).toUpperCase() + nombre1.slice(1).toLowerCase();
   $('eaulaTxt').textContent = /SCHOOL/i.test(f.producto || '') ? 'Tus clases grabadas' : 'Clases en vivo y grabadas';
   $('sub1').textContent = f.productoTxt + ' · Código ' + f.codigo + ' · ' + f.ciclo;
